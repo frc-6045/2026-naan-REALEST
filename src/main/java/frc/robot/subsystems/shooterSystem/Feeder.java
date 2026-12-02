@@ -5,15 +5,19 @@ import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import com.revrobotics.spark.SparkBase.ResetMode;
-import com.revrobotics.spark.SparkBase.PersistMode;
+import com.revrobotics.ResetMode;
+import com.revrobotics.PersistMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
+import frc.robot.Constants.Translations;
 import frc.robot.util.LoggingUtils;
 
 public class Feeder extends SubsystemBase {
@@ -35,8 +39,8 @@ public class Feeder extends SubsystemBase {
     
 
     // Initialize SmartDashboard values
-    SmartDashboard.putNumber("Subsystem: Feeder/Speed", 0);
-    SmartDashboard.putNumber("Subsystem: Feeder/Current", 0);
+    Translations.subsystemFeeder.log("Speed", 0);
+    Translations.subsystemFeeder.log("Current", 0);
   }
 
   private void updateMotorSettings(SparkFlex motor, boolean inverted) {
@@ -54,12 +58,12 @@ public class Feeder extends SubsystemBase {
 
   public void setSpeed(double speed) {
     double requestedSpeed = speed;
-    speed = MathUtil.clamp(speed, -MotorConstants.kFeederMotorMaximumSpeed, MotorConstants.kFeederMotorMaximumSpeed);
+    speed = Math.clamp(speed, -MotorConstants.kFeederMotorMaximumSpeed, MotorConstants.kFeederMotorMaximumSpeed);
 
     if (Math.abs(requestedSpeed) > Math.abs(speed)) {
       String warning = String.format("Feeder speed clamped: requested %.2f, limited to %.2f",
                                      requestedSpeed, speed);
-      DriverStation.reportWarning(warning, false);
+      DriverStationErrors.reportWarning(warning, false);
     }
 
     m_FeederMotor.set(-speed);
@@ -75,12 +79,12 @@ public class Feeder extends SubsystemBase {
    */
   public void setSpeed(double speed, boolean runFeeder, boolean runBlackRoller) {
     double requestedSpeed = speed;
-    speed = MathUtil.clamp(speed, -MotorConstants.kFeederMotorMaximumSpeed, MotorConstants.kFeederMotorMaximumSpeed);
+    speed = Math.clamp(speed, -MotorConstants.kFeederMotorMaximumSpeed, MotorConstants.kFeederMotorMaximumSpeed);
 
     if (Math.abs(requestedSpeed) > Math.abs(speed)) {
       String warning = String.format("Feeder speed clamped: requested %.2f, limited to %.2f",
                                      requestedSpeed, speed);
-      DriverStation.reportWarning(warning, false);
+      DriverStationErrors.reportWarning(warning, false);
     }
 
     if (runFeeder) m_FeederMotor.set(-speed);

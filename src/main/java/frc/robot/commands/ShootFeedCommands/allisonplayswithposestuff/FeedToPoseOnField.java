@@ -3,15 +3,15 @@ package frc.robot.commands.ShootFeedCommands.allisonplayswithposestuff;
 import java.util.function.DoubleSupplier;
 import java.util.function.DoubleUnaryOperator;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.system.Timer;
+import frc.robot.Constants.Translations;
+import org.wpilib.command2.Command;
 import frc.robot.Constants.AimConstants;
 import frc.robot.Constants.MotorConstants;
 import frc.robot.Constants.ShooterGeometryConstants;
@@ -168,12 +168,12 @@ public class FeedToPoseOnField extends Command {
 
         // Velocity compensation for shoot-while-moving
         // Use aim error as "virtual tx" for compensation calculation
-        ChassisSpeeds fieldVelocity = m_swerve.getFieldVelocity();
+        ChassisVelocities fieldVelocity = m_swerve.getFieldVelocity();
         ShotCompensation.CompensationResult compensation =
                 ShotCompensation.calculate(fieldVelocity, currentHeadingDeg, -aimErrorDeg, distanceMeters);
 
         // Use compensated distance for RPM lookups, clamped to valid feeding range
-        double compensatedDistance = MathUtil.clamp(compensation.adjustedDistanceMeters,
+        double compensatedDistance = Math.clamp(compensation.adjustedDistanceMeters,
                 ShootingConstants.kMinFeedingDistanceMeters,
                 ShootingConstants.kMaxFeedingDistanceMeters);
 
@@ -188,7 +188,7 @@ public class FeedToPoseOnField extends Command {
         // Setpoint includes aim lead compensation for moving shots
         double aimSetpoint = compensation.aimLeadDegrees;
         double aimOutput = m_aimPID.calculate(aimErrorDeg, aimSetpoint);
-        double rotationSpeed = MathUtil.clamp(aimOutput,
+        double rotationSpeed = Math.clamp(aimOutput,
                 -AimConstants.kMaxAutoRotationRadPerSec,
                 AimConstants.kMaxAutoRotationRadPerSec);
 
@@ -210,20 +210,20 @@ public class FeedToPoseOnField extends Command {
         }
 
         // Telemetry
-        SmartDashboard.putNumber("FeedToPose/Distance", distanceMeters);
-        SmartDashboard.putNumber("FeedToPose/CompDistance", compensatedDistance);
-        SmartDashboard.putNumber("FeedToPose/AimError", aimErrorDeg);
-        SmartDashboard.putNumber("FeedToPose/RequiredHeading", requiredRobotHeadingDeg);
-        SmartDashboard.putNumber("FeedToPose/CurrentHeading", currentHeadingDeg);
-        SmartDashboard.putNumber("FeedToPose/TargetRPM", targetRPM);
-        SmartDashboard.putNumber("FeedToPose/TargetRollerRPM", targetRollerRPM);
-        SmartDashboard.putBoolean("FeedToPose/Aimed", aimed);
-        SmartDashboard.putBoolean("FeedToPose/TopRollerReady", topRollerReady);
-        SmartDashboard.putBoolean("FeedToPose/FlywheelReady", flywheelReady);
-        SmartDashboard.putBoolean("FeedToPose/ReadyToFire", readyToFire);
-        SmartDashboard.putBoolean("FeedToPose/Feeding", m_feeding);
-        SmartDashboard.putNumber("FeedToPose/AimTolerance", aimTolerance);
-        SmartDashboard.putNumber("FeedToPose/RobotSpeed", compensation.robotSpeedMps);
+        Translations.feedToPoseTable.log("Distance", distanceMeters);
+        Translations.feedToPoseTable.log("CompDistance", compensatedDistance);
+        Translations.feedToPoseTable.log("AimError", aimErrorDeg);
+        Translations.feedToPoseTable.log("RequiredHeading", requiredRobotHeadingDeg);
+        Translations.feedToPoseTable.log("CurrentHeading", currentHeadingDeg);
+        Translations.feedToPoseTable.log("TargetRPM", targetRPM);
+        Translations.feedToPoseTable.log("TargetRollerRPM", targetRollerRPM);
+        Translations.feedToPoseTable.log("Aimed", aimed);
+        Translations.feedToPoseTable.log("TopRollerReady", topRollerReady);
+        Translations.feedToPoseTable.log("FlywheelReady", flywheelReady);
+        Translations.feedToPoseTable.log("ReadyToFire", readyToFire);
+        Translations.feedToPoseTable.log("Feeding", m_feeding);
+        Translations.feedToPoseTable.log("AimTolerance", aimTolerance);
+        Translations.feedToPoseTable.log("RobotSpeed", compensation.robotSpeedMps);
     }
 
     @Override
@@ -235,8 +235,8 @@ public class FeedToPoseOnField extends Command {
         m_spindexer.stopSpindexerMotor();
         m_intakePivot.stopMotor();
         m_intake.stopIntakeMotor();
-        SmartDashboard.putBoolean("FeedToPose/ReadyToFire", false);
-        SmartDashboard.putBoolean("FeedToPose/Feeding", false);
+        Translations.feedToPoseTable.log("ReadyToFire", false);
+        Translations.feedToPoseTable.log("Feeding", false);
     }
 
     @Override

@@ -2,9 +2,9 @@ package frc.robot.commands.ShootFeedCommands;
 
 import java.util.function.DoubleSupplier;
 
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.command2.Command;
 import frc.robot.Constants.MotorConstants;
+import frc.robot.Constants.Translations;
 import frc.robot.subsystems.IntakeSystem.Intake;
 import frc.robot.subsystems.IntakeSystem.IntakePivot;
 import frc.robot.subsystems.shooterSystem.Spindexer;
@@ -98,8 +98,8 @@ public class FeedShot extends Command {
         // Shooter logic - feed when ready (using FeedShot-specific tolerances)
         boolean flyReady = Math.abs(m_flywheel.getRPM() - m_flywheelRPM) < MotorConstants.kFeedShotFlywheelRPMTolerance;
         boolean rolReady = Math.abs(m_topRoller.getRPM() - m_rollerRPM) < MotorConstants.kFeedShotRollerRPMTolerance;
-        SmartDashboard.putBoolean("FeedShot/flywheel ready", flyReady);
-        SmartDashboard.putBoolean("FeedShot/roller ready", rolReady);
+        Translations.feedShotTable.log("flywheel ready", flyReady);
+        Translations.feedShotTable.log("roller ready", rolReady);
         if (flyReady && rolReady) {
             m_spindexer.setSpeed(MotorConstants.kSpindexerSpeed);
             m_feeder.setSpeed(MotorConstants.kFeederSpeed);

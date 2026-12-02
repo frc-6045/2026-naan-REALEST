@@ -7,12 +7,18 @@ package frc.robot;
 import java.util.Map;
 import java.util.Optional;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.util.Color;
+import org.wpilib.fields.AprilTagFieldLayout; // TODO: wait for the alpha to support this or give a code example because i've been looking for it for an hour and have given up
+import org.wpilib.fields.Fields;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.util.Color;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
@@ -212,7 +218,7 @@ private static final int[] kRedAprilTagIDs = {8, 9, 10, 11};
 
     /** Get the valid target AprilTag IDs for the current alliance. */
     public static int[] getTargetAprilTagIDs() {
-      return DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red
+      return MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED
           ? kRedAprilTagIDs
           : kBlueAprilTagIDs;
     }
@@ -244,14 +250,14 @@ private static final int[] kRedAprilTagIDs = {8, 9, 10, 11};
 
     /** Get the priority tag ID for LEFT-side approach based on current alliance. */
     public static int getLeftSidePriorityTag() {
-      return DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red
+      return MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED
           ? kRedLeftSideTag
           : kBlueLeftSideTag;
     }
 
     /** Get the priority tag ID for RIGHT-side approach based on current alliance. */
     public static int getRightSidePriorityTag() {
-      return DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red
+      return MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED
           ? kRedRightSideTag
           : kBlueRightSideTag;
     }
@@ -435,13 +441,13 @@ private static final int[] kRedAprilTagIDs = {8, 9, 10, 11};
     // Animation timing
     public static final double kGradientPeriodSec = 2.0;  // Time for full green->orange->green cycle
 
-    // Colors
-    public static final Color kGreen = Color.kGreen;
-    public static final Color kOrange = Color.kOrange;
-    public static final Color kYellow = Color.kYellow;
-    public static final Color kRed = Color.kRed;
-    public static final Color kBlue = Color.kBlue;
-    public static final Color kPurple = Color.kPurple;
+    // Colors - Commented out due to it causing compilation errors on WPILib 2027 and seeming to have no purpose
+    public static final Color kGreen = Color.GREEN;
+    public static final Color kOrange = Color.ORANGE;
+    public static final Color kYellow = Color.YELLOW;
+    public static final Color kRed = Color.RED;
+    public static final Color kBlue = Color.BLUE;
+    public static final Color kPurple = Color.PURPLE;
 
     // Animation settings
     public static final double kAnimationSpeedMs = 0.005;  // Milliseconds per LED position (super fast!)
@@ -457,6 +463,20 @@ private static final int[] kRedAprilTagIDs = {8, 9, 10, 11};
     // Match time warnings (seconds)
     public static final double kEndgameWarningTime = 8.0;
     public static final double kShootWarningTime = 3.0;
+  }
+
+  public static class Translations {
+    public static final TelemetryTable telemetryTable = Telemetry.getTable("");
+    public static final TelemetryTable feedToPoseTable = Telemetry.getTable("FeedToPose");
+    public static final TelemetryTable autoFeedTable = Telemetry.getTable("AutoFeed");
+    public static final TelemetryTable autoScorePoseTable = Telemetry.getTable("AutoScorePose");
+    public static final TelemetryTable autoScoreNoVisionTable = Telemetry.getTable("AutoShootNoVision");
+    public static final TelemetryTable feedShotTable = Telemetry.getTable("FeedShot");
+    public static final TelemetryTable towerShotTable = Telemetry.getTable("TowerShot");
+    public static final TelemetryTable subsystemIntakeTable = Telemetry.getTable("Subsystem: Intake");
+    public static final TelemetryTable subsystemIntakePivotTable = Telemetry.getTable("Subsystem: Intake Pivot");
+    public static final TelemetryTable subsystemLEDs = Telemetry.getTable("Subsystem: LEDs");
+    public static final TelemetryTable subsystemFeeder = Telemetry.getTable("Subsystem: Feeder");
   }
 
 }

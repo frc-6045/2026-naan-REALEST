@@ -2,9 +2,9 @@ package frc.robot.commands.ShootFeedCommands;
 
 import java.util.function.DoubleSupplier;
 
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.command2.Command;
 import frc.robot.Constants.MotorConstants;
+import frc.robot.Constants.Translations;
 import frc.robot.subsystems.IntakeSystem.Intake;
 import frc.robot.subsystems.IntakeSystem.IntakePivot;
 import frc.robot.subsystems.shooterSystem.Spindexer;
@@ -99,8 +99,8 @@ public class TowerShot extends Command {
         // Shooter logic - feed when ready
         boolean flyReady = m_flywheel.isAtTargetSpeed(m_flywheelRPM);
         boolean rolReady = m_topRoller.isAtTargetSpeed(m_rollerRPM);
-        SmartDashboard.putBoolean("TowerShot/flywheel ready", flyReady);
-        SmartDashboard.putBoolean("TowerShot/roller ready", rolReady);
+        Translations.towerShotTable.log("flywheel ready", flyReady);
+        Translations.towerShotTable.log("roller ready", rolReady);
         if (flyReady && rolReady) {
             m_spindexer.setSpeed(MotorConstants.kSpindexerSpeed);
             m_feeder.setSpeed(MotorConstants.kFeederSpeed);

@@ -2,14 +2,14 @@ package frc.robot.commands.ShootFeedCommands.AutoScoringCommands;
 
 import java.util.function.DoubleSupplier;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.system.Timer;
+import frc.robot.Constants.Translations;
+import org.wpilib.command2.Command;
 import frc.robot.Constants.AimConstants;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.TagOverrideConstants;
@@ -143,11 +143,11 @@ public class AutoAimAndShoot extends Command {
             double bearingDeg = toTarget.getAngle().getDegrees();
             double distance = toTarget.getNorm();
 
-            ChassisSpeeds fieldVelocity = m_swerve.getFieldVelocity();
+            ChassisVelocities fieldVelocity = m_swerve.getFieldVelocity();
             ShotCompensation.CompensationResult compensation =
                     ShotCompensation.calculateFromBearing(fieldVelocity, headingDeg, bearingDeg, distance);
 
-            double compensatedDistance = MathUtil.clamp(compensation.adjustedDistanceMeters,
+            double compensatedDistance = Math.clamp(compensation.adjustedDistanceMeters,
                     ShootingConstants.kMinShootingDistanceMeters,
                     ShootingConstants.kMaxShootingDistanceMeters);
 
@@ -166,7 +166,7 @@ public class AutoAimAndShoot extends Command {
                     - compensation.aimLeadDegrees;
 
             double aimOutput = m_aimPID.calculate(headingDeg, desiredHeadingDeg);
-            double rotationSpeed = MathUtil.clamp(aimOutput,
+            double rotationSpeed = Math.clamp(aimOutput,
                     -AimConstants.kMaxAutoRotationRadPerSec,
                     AimConstants.kMaxAutoRotationRadPerSec);
 
@@ -195,23 +195,23 @@ public class AutoAimAndShoot extends Command {
                 m_swerve.drive(translation, rotationSpeed, true);
             }
 
-            SmartDashboard.putBoolean("AutoAim/Aimed", aimed);
-            SmartDashboard.putBoolean("AutoAim/TopRollerReady", topRollerReady);
-            SmartDashboard.putBoolean("AutoAim/FlywheelReady", flywheelReady);
-            SmartDashboard.putBoolean("AutoAim/ReadyToFire", readyToFire);
-            SmartDashboard.putNumber("AutoAim/RobotSpeed", compensation.robotSpeedMps);
-            SmartDashboard.putNumber("AutoAim/AimLead", compensation.aimLeadDegrees);
-            SmartDashboard.putNumber("AutoAim/CompDistance", compensatedDistance);
-            SmartDashboard.putNumber("AutoAim/PoseDistance", distance);
-            SmartDashboard.putNumber("AutoAim/HeadingErr", headingErr);
-            SmartDashboard.putNumber("AutoAim/DesiredHeading", desiredHeadingDeg);
-            SmartDashboard.putNumber("AutoAim/TargetBearing", bearingDeg);
-            SmartDashboard.putBoolean("AutoAim/CompActive", compensation.compensationActive);
-            SmartDashboard.putNumber("AutoAim/AimTolerance", aimTolerance);
-            SmartDashboard.putNumber("AutoAim/TiltMag", tiltMagDeg);
-            SmartDashboard.putBoolean("AutoAim/Tilted", m_tilted);
-            SmartDashboard.putNumber("AutoAim/LockedTagID", lockedTag);
-            SmartDashboard.putNumber("AutoAim/TagRpmOffset", tagRpmOffset);
+            Translations.autoFeedTable.log("Aimed", aimed);
+            Translations.autoFeedTable.log("TopRollerReady", topRollerReady);
+            Translations.autoFeedTable.log("FlywheelReady", flywheelReady);
+            Translations.autoFeedTable.log("ReadyToFire", readyToFire);
+            Translations.autoFeedTable.log("RobotSpeed", compensation.robotSpeedMps);
+            Translations.autoFeedTable.log("AimLead", compensation.aimLeadDegrees);
+            Translations.autoFeedTable.log("CompDistance", compensatedDistance);
+            Translations.autoFeedTable.log("PoseDistance", distance);
+            Translations.autoFeedTable.log("HeadingErr", headingErr);
+            Translations.autoFeedTable.log("DesiredHeading", desiredHeadingDeg);
+            Translations.autoFeedTable.log("TargetBearing", bearingDeg);
+            Translations.autoFeedTable.log("CompActive", compensation.compensationActive);
+            Translations.autoFeedTable.log("AimTolerance", aimTolerance);
+            Translations.autoFeedTable.log("TiltMag", tiltMagDeg);
+            Translations.autoFeedTable.log("Tilted", m_tilted);
+            Translations.autoFeedTable.log("LockedTagID", lockedTag);
+            Translations.autoFeedTable.log("TagRpmOffset", tagRpmOffset);
         } else {
             m_swerve.drive(translation, 0.0, true);
             // Keep motors at last setpoint so the flywheel stays spun up while we re-acquire a tag.
@@ -224,8 +224,8 @@ public class AutoAimAndShoot extends Command {
             m_graceTimer.reset();
             IntakePivotOscillator.update(m_pivotState, m_intakePivot, m_intake, false, "AutoAim/");
 
-            SmartDashboard.putBoolean("AutoAim/Aimed", false);
-            SmartDashboard.putBoolean("AutoAim/ReadyToFire", false);
+            Translations.autoFeedTable.log("Aimed", false);
+            Translations.autoFeedTable.log("ReadyToFire", false);
         }
     }
 
@@ -240,7 +240,7 @@ public class AutoAimAndShoot extends Command {
         m_spindexer.stopSpindexerMotor();
         m_intakePivot.stopMotor();
         m_intake.stopIntakeMotor();
-        SmartDashboard.putBoolean("AutoAim/ReadyToFire", false);
+        Translations.autoFeedTable.log("ReadyToFire", false);
     }
 
     @Override

@@ -10,17 +10,18 @@ import java.util.function.Supplier;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.Subsystem;
+import org.wpilib.system.Timer;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.telemetry.TelemetryTable;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.ParallelCommandGroup;
+import org.wpilib.command2.SequentialCommandGroup;
+import org.wpilib.command2.Subsystem;
 import frc.robot.Constants.MotorConstants;
 import frc.robot.Constants.ShootingConstants;
+import frc.robot.Constants.Translations;
 import frc.robot.commands.AutoCommands.StartRevShooter;
 import frc.robot.commands.IntakeCommands.DeployIntake;
 import frc.robot.commands.IntakeCommands.IntakePivotSetpoint;
@@ -43,7 +44,7 @@ import frc.robot.subsystems.shooterSystem.TopRoller;
 
 public class Autos {
 
-    private final SendableChooser<Command> m_autoChooser;
+    private final Selectable<Command> m_autoChooser;
 
     private final Swerve m_swerve;
     private final IntakePivot m_intakePivot;
@@ -69,9 +70,9 @@ public class Autos {
     m_aimRequirements = Set.of(swerve, flywheel, topRoller, feeder, spindexer, intakePivot, intake);
 
     // Initialize SmartDashboard delay values for small short autos
-    SmartDashboard.putNumber(kAutoDelay1Key, 0.0);
-    SmartDashboard.putNumber(kAutoDelay2Key, 0.0);
-    SmartDashboard.putNumber(kAutoDelay3Key, 0.0);
+    Translations.telemetryTable.log(kAutoDelay1Key, 0.0);
+    Translations.telemetryTable.log(kAutoDelay2Key, 0.0);
+    Translations.telemetryTable.log(kAutoDelay3Key, 0.0);
 
     // --- Register NamedCommands for PathPlanner ---
 
@@ -95,7 +96,7 @@ public class Autos {
     NamedCommands.registerCommand("stopStowIntake", new InstantCommand(() -> intakePivot.stopMotor(), intakePivot));
     NamedCommands.registerCommand("startStowIntake",
       new InstantCommand(() -> {
-        System.out.println(">>> startStowIntake FIRED at " + Timer.getFPGATimestamp());
+        System.out.println(">>> startStowIntake FIRED at " + Timer.getTimestamp());
         intakePivot.setSpeed(-.167);
     }, intakePivot));
     NamedCommands.registerCommand("raiseIntakeHalfway", new RaiseIntakeHalfway(intakePivot));
@@ -189,24 +190,24 @@ public class Autos {
 
     // --- Auto Chooser ---
 
-    m_autoChooser = new SendableChooser<>();
-    m_autoChooser.setDefaultOption("None", null);
+    m_autoChooser = new Selectable<>();
+    m_autoChooser.addDefault("None", null);
 
     // Right-side autos
-    m_autoChooser.addOption("RIGHT small short", AutoBuilder.buildAuto("RIGHT small short"));
-    m_autoChooser.addOption("RIGHT 1987 auto", AutoBuilder.buildAuto("RIGHT 1987 auto"));
-    m_autoChooser.addOption("RIGHT against hub", AutoBuilder.buildAuto("RIGHT against hub"));
+    m_autoChooser.add("RIGHT small short", AutoBuilder.buildAuto("RIGHT small short"));
+    m_autoChooser.add("RIGHT 1987 auto", AutoBuilder.buildAuto("RIGHT 1987 auto"));
+    m_autoChooser.add("RIGHT against hub", AutoBuilder.buildAuto("RIGHT against hub"));
     
 
     // Left-side autos (mirrored)
-    m_autoChooser.addOption("LEFT small short", AutoBuilder.buildAuto("LEFT small short"));
-    m_autoChooser.addOption("LEFT 1987 auto", AutoBuilder.buildAuto("LEFT 1987 auto"));
-    m_autoChooser.addOption("LEFT against hub", AutoBuilder.buildAuto("new left"));
+    m_autoChooser.add("LEFT small short", AutoBuilder.buildAuto("LEFT small short"));
+    m_autoChooser.add("LEFT 1987 auto", AutoBuilder.buildAuto("LEFT 1987 auto"));
+    m_autoChooser.add("LEFT against hub", AutoBuilder.buildAuto("new left"));
 
     // Center
-    m_autoChooser.addOption("CENTER depot", AutoBuilder.buildAuto("CENTER depot"));
+    m_autoChooser.add("CENTER depot", AutoBuilder.buildAuto("CENTER depot"));
 
-    SmartDashboard.putData("Auto Chooser", m_autoChooser);
+    Translations.telemetryTable.log("Auto Chooser", m_autoChooser);
   }
 
   public Command getAutonomousCommand() {

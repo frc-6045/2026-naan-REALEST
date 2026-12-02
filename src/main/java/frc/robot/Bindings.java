@@ -4,12 +4,12 @@
 
 package frc.robot;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import org.wpilib.math.util.MathUtil;
+import frc.robot.Constants.Translations;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.ParallelCommandGroup;
+import org.wpilib.command2.SequentialCommandGroup;
+import org.wpilib.command2.button.CommandXboxController;
 import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.Directions;
 import frc.robot.Constants.MotorConstants;
@@ -42,14 +42,15 @@ public class Bindings {
     ) {
 
         // Initialize SmartDashboard tuning values
-        SmartDashboard.putNumber("TuneShot/Flywheel RPM", MotorConstants.kTowerShotFlywheelRPM);
-        SmartDashboard.putNumber("TuneShot/TopRoller RPM", MotorConstants.kTowerShotTopRollerRPM);
+        Translations.telemetryTable.log("TuneShot/Flywheel RPM", MotorConstants.kTowerShotFlywheelRPM);
+        Translations.telemetryTable.log("TuneShot/TopRoller RPM", MotorConstants.kTowerShotTopRollerRPM);
 
         /*============================*/
         /*      Driver Bindings       */
         /*============================*/
 
         // Start: Reset Gyro
+        // TODO: Figure out what the button functions have been changed to
         m_driverController.start().onTrue(Commands.runOnce(() -> swerve.zeroGyroWithAlliance()));
 
         // Back: Lock wheels in X pattern
@@ -87,6 +88,7 @@ public class Bindings {
 
         m_driverController.leftTrigger().whileTrue(new FeedShot(flywheel, topRoller, feeder, spindexer, intakePivot, intake, MotorConstants.kFeederShotFlywheelRPM, MotorConstants.kFeederShotTopRollerRPM));
 
+        // TODO: figure out what in the world this is mad about
         m_driverController.x().whileTrue(new TowerShot(flywheel, topRoller, feeder, spindexer, intakePivot, intake,
             () -> SmartDashboard.getNumber("TuneShot/Flywheel RPM", MotorConstants.kTowerShotFlywheelRPM),
             () -> SmartDashboard.getNumber("TuneShot/TopRoller RPM", MotorConstants.kTowerShotTopRollerRPM)));
@@ -108,7 +110,7 @@ public class Bindings {
         m_operatorController.leftTrigger(0.05).whileTrue(
             Commands.runEnd(
                 () -> {
-                    double t = m_operatorController.getLeftTriggerAxis();
+                    double t = m_operatorController.getLeftTrigger();
                     intake.setSpeed(t);
                 },
                 () -> intake.setSpeed(0.0),
@@ -134,15 +136,15 @@ public class Bindings {
 
         m_operatorController.rightBumper().onTrue(new IntakePivotSetpoint(intakePivot, MotorConstants.kIntakePivotMiddleSetpoint));
 
-        m_operatorController.pov(0).whileTrue(new TowerShot(flywheel, topRoller, feeder, spindexer, intakePivot, intake, MotorConstants.kTowerShotFrontFlywheelRPM, MotorConstants.kTowerShotFrontTopRollerRPM));
+        m_operatorController.dpadUp().whileTrue(new TowerShot(flywheel, topRoller, feeder, spindexer, intakePivot, intake, MotorConstants.kTowerShotFrontFlywheelRPM, MotorConstants.kTowerShotFrontTopRollerRPM));
 
         // Spindexer CW (normal direction)
-        m_operatorController.pov(90).whileTrue(new RunSpindexer(spindexer, MotorConstants.kSpindexerSpeed));
+        m_operatorController.dpadRight().whileTrue(new RunSpindexer(spindexer, MotorConstants.kSpindexerSpeed));
 
         // Spindexer CCW (reverse)
         //m_operatorController.y().whileTrue(new RunSpindexer(spindexer, -MotorConstants.kSpindexerSpeed));
 
-        m_operatorController.pov(270).whileTrue(new DeployIntake(intakePivot));
+        m_operatorController.dpadLeft().whileTrue(new DeployIntake(intakePivot));
         m_operatorController.y().whileTrue(new StowIntake(intakePivot));
 
         m_operatorController.back().whileTrue(new SequentialCommandGroup(

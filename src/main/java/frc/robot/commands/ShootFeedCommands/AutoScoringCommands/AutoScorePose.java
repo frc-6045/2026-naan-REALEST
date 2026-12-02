@@ -2,15 +2,14 @@ package frc.robot.commands.ShootFeedCommands.AutoScoringCommands;
 
 import java.util.function.DoubleSupplier;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.system.Timer;
+import org.wpilib.command2.Command;
 import frc.robot.Constants.AimConstants;
 import frc.robot.Constants.LimelightConstants;
 import frc.robot.Constants.MotorConstants;
@@ -18,6 +17,7 @@ import frc.robot.Constants.ShooterGeometryConstants;
 import frc.robot.Constants.ShootingConstants;
 import frc.robot.Constants.SwerveConstants;
 import frc.robot.Constants.TagOverrideConstants;
+import frc.robot.Constants.Translations;
 import frc.robot.subsystems.IntakeSystem.Intake;
 import frc.robot.subsystems.IntakeSystem.IntakePivot;
 import frc.robot.subsystems.Swerve;
@@ -145,12 +145,12 @@ public class AutoScorePose extends Command {
 
         if (target.hasValidTarget) {
             // Velocity compensation for shoot-while-moving
-            ChassisSpeeds fieldVelocity = m_swerve.getFieldVelocity();
+            ChassisVelocities fieldVelocity = m_swerve.getFieldVelocity();
             ShotCompensation.CompensationResult compensation =
                     ShotCompensation.calculate(fieldVelocity, currentHeadingDeg, -aimErrorDeg, target.distanceMeters);
 
             // Use Limelight distance for RPM lookup (clamped to valid shooting range)
-            double compensatedDistance = MathUtil.clamp(compensation.adjustedDistanceMeters,
+            double compensatedDistance = Math.clamp(compensation.adjustedDistanceMeters,
                     ShootingConstants.kMinShootingDistanceMeters,
                     ShootingConstants.kMaxShootingDistanceMeters);
 
@@ -166,10 +166,10 @@ public class AutoScorePose extends Command {
             aimTolerance = compensation.getAimToleranceDegrees();
 
             // Telemetry for Limelight data
-            SmartDashboard.putNumber("AutoScorePose/LLDistance", target.distanceMeters);
-            SmartDashboard.putNumber("AutoScorePose/CompDistance", compensatedDistance);
-            SmartDashboard.putNumber("AutoScorePose/TagRpmOffset", tagRpmOffset);
-            SmartDashboard.putBoolean("AutoScorePose/HasLLTarget", true);
+            Translations.autoScorePoseTable.log("LLDistance", target.distanceMeters);
+            Translations.autoScorePoseTable.log("CompDistance", compensatedDistance);
+            Translations.autoScorePoseTable.log("TagRpmOffset", tagRpmOffset);
+            Translations.autoScorePoseTable.log("HasLLTarget", true);
         } else {
             // No Limelight target: use last known RPM values
             targetRollerRPM = m_lastTargetRollerRPM;
@@ -177,7 +177,7 @@ public class AutoScorePose extends Command {
             aimSetpoint = 0.0;
             aimTolerance = AimConstants.kAimToleranceDegrees;
 
-            SmartDashboard.putBoolean("AutoScorePose/HasLLTarget", false);
+            Translations.autoScorePoseTable.log("HasLLTarget", false);
         }
 
         m_topRoller.setRPM(targetRollerRPM);
@@ -185,7 +185,7 @@ public class AutoScorePose extends Command {
 
         // Calculate rotation speed from PID (aiming at field pose, not Limelight tx)
         double aimOutput = m_aimPID.calculate(aimErrorDeg, aimSetpoint);
-        double rotationSpeed = MathUtil.clamp(aimOutput,
+        double rotationSpeed = Math.clamp(aimOutput,
                 -AimConstants.kMaxAutoRotationRadPerSec,
                 AimConstants.kMaxAutoRotationRadPerSec);
 
@@ -206,17 +206,17 @@ public class AutoScorePose extends Command {
         }
 
         // Telemetry
-        SmartDashboard.putNumber("AutoScorePose/AimError", aimErrorDeg);
-        SmartDashboard.putNumber("AutoScorePose/RequiredHeading", requiredRobotHeadingDeg);
-        SmartDashboard.putNumber("AutoScorePose/CurrentHeading", currentHeadingDeg);
-        SmartDashboard.putNumber("AutoScorePose/TargetRPM", targetRPM);
-        SmartDashboard.putNumber("AutoScorePose/TargetRollerRPM", targetRollerRPM);
-        SmartDashboard.putBoolean("AutoScorePose/Aimed", aimed);
-        SmartDashboard.putBoolean("AutoScorePose/TopRollerReady", topRollerReady);
-        SmartDashboard.putBoolean("AutoScorePose/FlywheelReady", flywheelReady);
-        SmartDashboard.putBoolean("AutoScorePose/ReadyToFire", readyToFire);
-        SmartDashboard.putBoolean("AutoScorePose/Feeding", m_feeding);
-        SmartDashboard.putNumber("AutoScorePose/AimTolerance", aimTolerance);
+        Translations.autoScorePoseTable.log("AimError", aimErrorDeg);
+        Translations.autoScorePoseTable.log("RequiredHeading", requiredRobotHeadingDeg);
+        Translations.autoScorePoseTable.log("CurrentHeading", currentHeadingDeg);
+        Translations.autoScorePoseTable.log("TargetRPM", targetRPM);
+        Translations.autoScorePoseTable.log("TargetRollerRPM", targetRollerRPM);
+        Translations.autoScorePoseTable.log("Aimed", aimed);
+        Translations.autoScorePoseTable.log("TopRollerReady", topRollerReady);
+        Translations.autoScorePoseTable.log("FlywheelReady", flywheelReady);
+        Translations.autoScorePoseTable.log("ReadyToFire", readyToFire);
+        Translations.autoScorePoseTable.log("Feeding", m_feeding);
+        Translations.autoScorePoseTable.log("AimTolerance", aimTolerance);
     }
 
     @Override
@@ -230,8 +230,8 @@ public class AutoScorePose extends Command {
         m_spindexer.stopSpindexerMotor();
         m_intakePivot.stopMotor();
         m_intake.stopIntakeMotor();
-        SmartDashboard.putBoolean("AutoScorePose/ReadyToFire", false);
-        SmartDashboard.putBoolean("AutoScorePose/Feeding", false);
+        Translations.autoScorePoseTable.log("ReadyToFire", false);
+        Translations.autoScorePoseTable.log("Feeding", false);
     }
 
     @Override

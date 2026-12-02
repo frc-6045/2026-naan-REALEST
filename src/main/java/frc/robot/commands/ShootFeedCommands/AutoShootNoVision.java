@@ -1,8 +1,8 @@
 package frc.robot.commands.ShootFeedCommands;
 
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.command2.Command;
 import frc.robot.Constants.MotorConstants;
+import frc.robot.Constants.Translations;
 import frc.robot.subsystems.IntakeSystem.Intake;
 import frc.robot.subsystems.IntakeSystem.IntakePivot;
 import frc.robot.subsystems.shooterSystem.Spindexer;
@@ -55,8 +55,8 @@ public class AutoShootNoVision extends Command {
         // Shooter logic
         boolean flyReady = m_flywheel.isAtTargetSpeed(m_flywheelRPM);
         boolean rolReady = m_topRoller.isAtTargetSpeed(m_topRollerRPM);
-        SmartDashboard.putBoolean("AutoShootNoVision/flywheel ready", flyReady);
-        SmartDashboard.putBoolean("AutoShootNoVision/roller ready", rolReady);
+        Translations.autoScoreNoVisionTable.log("flywheel ready", flyReady);
+        Translations.autoScoreNoVisionTable.log("roller ready", rolReady);
         if (flyReady && rolReady) {
             m_spindexer.setSpeed(MotorConstants.kSpindexerSpeed);
             m_feeder.setSpeed(MotorConstants.kFeederSpeed);

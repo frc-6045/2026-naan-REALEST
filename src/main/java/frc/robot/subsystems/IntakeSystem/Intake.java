@@ -6,15 +6,19 @@ import com.revrobotics.spark.config.SparkFlexConfig;
 
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import com.revrobotics.spark.SparkBase.ResetMode;
-import com.revrobotics.spark.SparkBase.PersistMode;
+import com.revrobotics.ResetMode;
+import com.revrobotics.PersistMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
+import frc.robot.Constants.Translations;
 import frc.robot.util.LoggingUtils;
 import org.littletonrobotics.junction.Logger;
 
@@ -38,7 +42,7 @@ public class Intake extends SubsystemBase {
     m_IntakeMotorRight.configure(m_config, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
 
     // Initialize SmartDashboard values
-    SmartDashboard.putNumber("Subsystem: Intake/Speed", 0);
+    Translations.subsystemIntakeTable.log("Subsystem: Intake/Speed", 0);
   }
 
   private void updateMotorSettings() {
@@ -54,13 +58,13 @@ public class Intake extends SubsystemBase {
 
   public void setSpeed(double speed) {
     double requestedSpeed = speed;
-    speed = MathUtil.clamp(speed, -MotorConstants.kIntakeMotorMaximumSpeed, MotorConstants.kIntakeMotorMaximumSpeed);
+    speed = Math.clamp(speed, -MotorConstants.kIntakeMotorMaximumSpeed, MotorConstants.kIntakeMotorMaximumSpeed);
 
     // Alert if speed was clamped (configuration issue)
     if (Math.abs(requestedSpeed) > Math.abs(speed)) {
       String warning = String.format("Intake speed clamped: requested %.2f, limited to %.2f",
                                      requestedSpeed, speed);
-      DriverStation.reportWarning(warning, false);
+      DriverStationErrors.reportWarning(warning, false);
     }
 
     m_TargetSpeed = speed;
@@ -78,10 +82,10 @@ public class Intake extends SubsystemBase {
   public void periodic() {
     m_IntakeMotorLeft.set(m_TargetSpeed);
     m_IntakeMotorRight.set(-m_TargetSpeed);
-    SmartDashboard.putNumber("Subsystem: Intake/Speed", m_TargetSpeed);
-    SmartDashboard.putNumber("Subsystem: Intake/Left Actual Speed", m_LeftEncoder.getVelocity());
-    SmartDashboard.putNumber("Subsystem: Intake/Right Actual Speed", m_RightEncoder.getVelocity());
-    SmartDashboard.putNumber("Subsystem: Intake/Velocity", m_TargetSpeed);
+    Translations.subsystemIntakeTable.log("Speed", m_TargetSpeed);
+    Translations.subsystemIntakeTable.log("Left Actual Speed", m_LeftEncoder.getVelocity());
+    Translations.subsystemIntakeTable.log("Right Actual Speed", m_RightEncoder.getVelocity());
+    Translations.subsystemIntakeTable.log("Velocity", m_TargetSpeed);
 
     Logger.recordOutput("Intake/TargetSpeed", m_TargetSpeed);
     LoggingUtils.logSpark("Intake/Left", m_IntakeMotorLeft, m_LeftEncoder);

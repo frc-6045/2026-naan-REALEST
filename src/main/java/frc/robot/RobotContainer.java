@@ -15,12 +15,17 @@ import frc.robot.subsystems.IntakeSystem.IntakePivot;
 import frc.robot.subsystems.shooterSystem.Spindexer;
 import frc.robot.subsystems.LEDs;
 import frc.robot.subsystems.Swerve;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.PowerDistribution;
-import edu.wpi.first.wpilibj.PowerDistribution.ModuleType;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.hardware.power.PowerDistribution;
+import org.wpilib.hardware.power.PowerDistribution.ModuleType;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.button.CommandXboxController;
 import org.littletonrobotics.junction.Logger;
 
 public class RobotContainer {
@@ -33,7 +38,7 @@ public class RobotContainer {
   private final Feeder m_Feeder = new Feeder();
   private final Swerve m_Swerve = new Swerve();
   private final LEDs m_LEDs = new LEDs(m_Flywheel, m_TopRoller, m_Feeder);
-  private final PowerDistribution m_pdh = new PowerDistribution(1, ModuleType.kRev);
+  private final PowerDistribution m_pdh = new PowerDistribution(1, ModuleType.REV); // TODO: Figure out if this is broken broken or just alpha shenanigans
 
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort);
@@ -58,13 +63,13 @@ public class RobotContainer {
     m_Autos = new Autos(m_Intake, m_IntakePivot, m_Spindexer, m_Flywheel, m_TopRoller, m_Feeder, m_Swerve);
     Bindings.configureBindings(m_driverController, m_operatorController, m_Intake, m_IntakePivot, m_Spindexer, m_Flywheel, m_TopRoller, m_Feeder, m_Swerve, m_LEDs);
 
-    DriverStation.silenceJoystickConnectionWarning(true);
+    DriverStation.silenceJoystickConnectionWarning(true); // TODO: In WPILib Alpha 5, this was split into MatchState and RobotState, figure out which one is needed
 
     // Field-relative drive runs in blue-origin coords. Red drivers stand at the opposite end,
     // so their "forward" stick input maps to -X in field. Flip translation (not rotation) on red.
     java.util.function.DoubleSupplier allianceSign = () ->
-        DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
-            == DriverStation.Alliance.Red ? -1.0 : 1.0;
+        MatchState.getAlliance().orElse(Alliance.BLUE)
+            == Alliance.RED ? -1.0 : 1.0;
 
     m_Swerve.setDefaultCommand(
         m_Swerve.driveCommand(
@@ -179,10 +184,10 @@ public class RobotContainer {
       Logger.recordOutput(m_leftYKey, controller.getLeftY());
       Logger.recordOutput(m_rightXKey, controller.getRightX());
       Logger.recordOutput(m_rightYKey, controller.getRightY());
-      Logger.recordOutput(m_leftTriggerKey, controller.getLeftTriggerAxis());
-      Logger.recordOutput(m_rightTriggerKey, controller.getRightTriggerAxis());
+      Logger.recordOutput(m_leftTriggerKey, controller.getLeftTrigger());
+      Logger.recordOutput(m_rightTriggerKey, controller.getRightTrigger());
 
-      var hid = controller.getHID();
+      var hid = controller.getHID(); // TODO: pain pain pain pain pain pain pain pain pain pain pain pain pain pain pain pain pain pain pain pain pain pain pain pain
       publishButton(0, hid.getAButton());
       publishButton(1, hid.getBButton());
       publishButton(2, hid.getXButton());
@@ -193,7 +198,7 @@ public class RobotContainer {
       publishButton(7, hid.getStartButton());
       publishButton(8, hid.getLeftStickButton());
       publishButton(9, hid.getRightStickButton());
-
+      
       int pov = hid.getPOV();
       if (m_firstCycle || pov != m_lastPov) {
         Logger.recordOutput(m_povKey, pov);
