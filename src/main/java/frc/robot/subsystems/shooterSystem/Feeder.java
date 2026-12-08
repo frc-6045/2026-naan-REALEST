@@ -68,7 +68,7 @@ public class Feeder extends SubsystemBase {
 
     m_FeederMotor.set(-speed);
     m_IntakeBlackRollerMotor.set(speed);
-    SmartDashboard.putNumber("Subsystem: Feeder/Speed", -speed);
+    Translations.subsystemFeeder.log("Speed", -speed);
   }
 
   /**
@@ -89,13 +89,13 @@ public class Feeder extends SubsystemBase {
 
     if (runFeeder) m_FeederMotor.set(-speed);
     if (runBlackRoller) m_IntakeBlackRollerMotor.set(speed);
-    SmartDashboard.putNumber("Subsystem: Feeder/Speed", -speed);
+    Translations.subsystemFeeder.log("Speed", -speed);
   }
 
   public void stopFeederMotor() {
     m_FeederMotor.stopMotor();
     m_IntakeBlackRollerMotor.stopMotor();
-    SmartDashboard.putNumber("Subsystem: Feeder/Speed", 0);
+    Translations.subsystemFeeder.log("Speed", 0);
   }
 
   public double getCurrent() {
@@ -106,7 +106,7 @@ public class Feeder extends SubsystemBase {
   public void periodic() {
     double feederCurrent = m_FeederMotor.getOutputCurrent();
     double blackRollerCurrent = m_IntakeBlackRollerMotor.getOutputCurrent();
-    SmartDashboard.putNumber("Subsystem: Feeder/Current", feederCurrent);
+    Translations.subsystemFeeder.log("Current", feederCurrent);
 
     LoggingUtils.logSpark("Feeder/FeederMotor", m_FeederMotor, m_FeederEncoder, feederCurrent);
     LoggingUtils.logSpark("Feeder/BlackRoller", m_IntakeBlackRollerMotor, m_BlackRollerEncoder, blackRollerCurrent);

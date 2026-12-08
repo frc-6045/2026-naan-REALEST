@@ -1,7 +1,7 @@
 package frc.robot.util;
 
-import org.wpilib.smartdashboard.SmartDashboard;
 import frc.robot.Constants.MotorConstants;
+import frc.robot.Constants.Translations;
 import frc.robot.subsystems.IntakeSystem.Intake;
 import frc.robot.subsystems.IntakeSystem.IntakePivot;
 
@@ -42,8 +42,8 @@ public final class IntakePivotOscillator {
         }
 
         double pivotCurrent = intakePivot.getCurrent();
-        SmartDashboard.putNumber(dashboardPrefix + "pivot current", pivotCurrent);
-        SmartDashboard.putBoolean(dashboardPrefix + "pivot going up", state.goingUp);
+        Translations.telemetryTable.log(dashboardPrefix + "pivot current", pivotCurrent);
+        Translations.telemetryTable.log(dashboardPrefix + "pivot going up", state.goingUp);
 
         if (state.goingUp) {
             if (pivotCurrent > MotorConstants.kIntakePivotCurrentThreshold) {

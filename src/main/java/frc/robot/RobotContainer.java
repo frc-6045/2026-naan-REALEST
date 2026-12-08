@@ -63,7 +63,7 @@ public class RobotContainer {
     m_Autos = new Autos(m_Intake, m_IntakePivot, m_Spindexer, m_Flywheel, m_TopRoller, m_Feeder, m_Swerve);
     Bindings.configureBindings(m_driverController, m_operatorController, m_Intake, m_IntakePivot, m_Spindexer, m_Flywheel, m_TopRoller, m_Feeder, m_Swerve, m_LEDs);
 
-    DriverStation.silenceJoystickConnectionWarning(true); // TODO: In WPILib Alpha 5, this was split into MatchState and RobotState, figure out which one is needed
+    //MatchState.silenceJoystickConnectionWarning(true); // TODO: I am convinced that this function simply does not exist anymore
 
     // Field-relative drive runs in blue-origin coords. Red drivers stand at the opposite end,
     // so their "forward" stick input maps to -X in field. Flip translation (not rotation) on red.

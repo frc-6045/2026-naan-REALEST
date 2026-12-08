@@ -140,7 +140,7 @@ public class AutoAimAndShoot extends Command {
             // misses when the shooter is mechanically offset from the chassis center.
             Translation2d shooterField = ShooterGeometryConstants.shooterFieldPosition(robotPose);
             Translation2d toTarget = targetTranslation.minus(shooterField);
-            double bearingDeg = toTarget.getAngle().getDegrees();
+            double bearingDeg = toTarget.getAngle().get().getDegrees();
             double distance = toTarget.getNorm();
 
             ChassisVelocities fieldVelocity = m_swerve.getFieldVelocity();

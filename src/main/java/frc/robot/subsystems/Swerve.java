@@ -31,7 +31,6 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.system.Filesystem;
-import org.wpilib.smartdashboard.SmartDashboard;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.command2.SubsystemBase;
@@ -40,11 +39,12 @@ import frc.robot.Constants.SwerveConstants;
 import frc.robot.Constants.VisionPoseConstants;
 import frc.robot.util.LimelightHelpers;
 import org.littletonrobotics.junction.Logger;
-import swervelib.SwerveDrive;
-import swervelib.math.SwerveMath;
-import swervelib.parser.SwerveParser;
-import swervelib.telemetry.SwerveDriveTelemetry;
-import swervelib.telemetry.SwerveDriveTelemetry.TelemetryVerbosity;
+import yams.commands2.swerve.SwerveDrive; 
+import swervelib.math.SwerveMath; // TODO: Figure out what to rename this to
+import yams.commands2.swerve.SwerveInputStream;
+import yams.core.telemetry.SwerveDriveTelemetry;
+import yams.core.telemetry.enums.TelemetryVerbosity;
+import frc.robot.Constants.Translations;
 
 public class Swerve extends SubsystemBase {
     private final SwerveDrive m_swerveDrive;
@@ -613,8 +613,8 @@ public class Swerve extends SubsystemBase {
         // Per-camera telemetry
         for (int i = 0; i < LimelightConstants.kAllCameras.length; i++) {
             String prefix = "Vision/" + LimelightConstants.kAllCameras[i].name + "/";
-            SmartDashboard.putBoolean(prefix + "Accepted", m_lastVisionAccepted[i]);
-            SmartDashboard.putString(prefix + "Status", m_lastVisionRejectReason[i]);
+            Translations.telemetryTable.log(prefix + "Accepted", m_lastVisionAccepted[i]);
+            Translations.telemetryTable.log(prefix + "Status", m_lastVisionRejectReason[i]);
             Logger.recordOutput(prefix + "Accepted", m_lastVisionAccepted[i]);
             Logger.recordOutput(prefix + "Status", m_lastVisionRejectReason[i]);
         }

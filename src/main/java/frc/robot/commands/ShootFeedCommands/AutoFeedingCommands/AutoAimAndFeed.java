@@ -105,7 +105,7 @@ public class AutoAimAndFeed extends Command {
         // Use shooter exit position rather than robot center to avoid parallax misses.
         Translation2d shooterField = ShooterGeometryConstants.shooterFieldPosition(robotPose);
         Translation2d toTarget = target.minus(shooterField);
-        double bearingDeg = toTarget.getAngle().getDegrees();
+        double bearingDeg = toTarget.getAngle().get().getDegrees();
         double poseDistance = toTarget.getNorm();
 
         ChassisVelocities fieldVelocity = m_swerve.getFieldVelocity();

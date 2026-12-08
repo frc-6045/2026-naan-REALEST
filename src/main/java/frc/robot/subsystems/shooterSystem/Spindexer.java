@@ -5,8 +5,8 @@ import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import com.revrobotics.spark.SparkBase.ResetMode;
-import com.revrobotics.spark.SparkBase.PersistMode;
+import com.revrobotics.ResetMode;
+import com.revrobotics.PersistMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import org.wpilib.math.util.MathUtil;
@@ -15,9 +15,9 @@ import org.wpilib.driverstation.RobotState;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.smartdashboard.SmartDashboard;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
+import frc.robot.Constants.Translations;
 import frc.robot.util.LoggingUtils;
 
 public class Spindexer extends SubsystemBase {
@@ -34,8 +34,8 @@ public class Spindexer extends SubsystemBase {
     m_Encoder = m_SpindexerMotor.getEncoder();
 
     // Initialize SmartDashboard values
-    SmartDashboard.putNumber("Subsystem: Spindexer/Speed", 0);
-    SmartDashboard.putNumber("Subsystem: Spindexer/Velocity (RPM)", 0);
+    Translations.subsystemSpindexerTable.log("Speed", 0);
+    Translations.subsystemSpindexerTable.log("Velocity (RPM)", 0);
   }
 
   private void updateMotorSettings() {
@@ -59,12 +59,12 @@ public class Spindexer extends SubsystemBase {
     }
 
     m_SpindexerMotor.set(speed);
-    SmartDashboard.putNumber("Subsystem: Spindexer/Speed", speed);
+    Translations.subsystemSpindexerTable.log("Speed", speed);
   }
 
   public void stopSpindexerMotor() {
     m_SpindexerMotor.stopMotor();
-    SmartDashboard.putNumber("Subsystem: Spindexer/Speed", 0);
+    Translations.subsystemSpindexerTable.log("Speed", 0);
   }
 
   public double getRPM() {
@@ -77,9 +77,9 @@ public class Spindexer extends SubsystemBase {
 
   @Override
   public void periodic() {
-    SmartDashboard.putNumber("Subsystem: Spindexer/Velocity (RPM)", getRPM());
+    Translations.subsystemSpindexerTable.log("Velocity (RPM)", getRPM());
     double current = m_SpindexerMotor.getOutputCurrent();
-    SmartDashboard.putNumber("Subsystem: Spindexer/Current", current);
+    Translations.subsystemSpindexerTable.log("Current", current);
 
     LoggingUtils.logSpark("Spindexer", m_SpindexerMotor, m_Encoder, current);
   }

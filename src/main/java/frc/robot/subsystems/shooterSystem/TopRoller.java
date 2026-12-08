@@ -19,9 +19,9 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.system.Timer;
-import org.wpilib.smartdashboard.SmartDashboard;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
+import frc.robot.Constants.Translations;
 import frc.robot.util.LoggingUtils;
 
 @SuppressWarnings({"deprecation","removal"})
@@ -52,21 +52,21 @@ public class TopRoller extends SubsystemBase {
     m_PIDController = m_Motor.getClosedLoopController();
 
     // Initialize SmartDashboard values
-    SmartDashboard.putNumber("Subsystem: Roller/Target RPM Input", MotorConstants.kRollerTargetRPM);
-    SmartDashboard.putNumber("Subsystem: Roller/Target RPM", 0);
-    SmartDashboard.putNumber("Subsystem: Roller/Speed", 0);
-    SmartDashboard.putNumber("Subsystem: Roller/Velocity (RPM)", 0);
-    SmartDashboard.putNumber("Subsystem: Roller/Current", 0);
+    Translations.subsystemRollerTable.log("Target RPM Input", MotorConstants.kRollerTargetRPM);
+    Translations.subsystemRollerTable.log("Target RPM", 0);
+    Translations.subsystemRollerTable.log("Speed", 0);
+    Translations.subsystemRollerTable.log("Velocity (RPM)", 0);
+    Translations.subsystemRollerTable.log("Current", 0);
 
     // PID Tuning inputs
-    SmartDashboard.putNumber("TuneTopRoller/P", MotorConstants.kRollerP);
-    SmartDashboard.putNumber("TuneTopRoller/I", MotorConstants.kRollerI);
-    SmartDashboard.putNumber("TuneTopRoller/D", MotorConstants.kRollerD);
-    SmartDashboard.putNumber("TuneTopRoller/FF", MotorConstants.kRollerFF);
-    SmartDashboard.putNumber("TuneTopRoller/IZone", MotorConstants.kRollerIZone);
-    SmartDashboard.putBoolean("TuneTopRoller/Apply", false);
-    SmartDashboard.putNumber("Subsystem: Roller/Spin-Up Time (sec)", 0);
-    SmartDashboard.putNumber("Subsystem: Roller/Avg RPM (at target)", 0);
+    Translations.tuneTopRollerTable.log("P", MotorConstants.kRollerP);
+    Translations.tuneTopRollerTable.log("I", MotorConstants.kRollerI);
+    Translations.tuneTopRollerTable.log("D", MotorConstants.kRollerD);
+    Translations.tuneTopRollerTable.log("FF", MotorConstants.kRollerFF);
+    Translations.tuneTopRollerTable.log("IZone", MotorConstants.kRollerIZone);
+    Translations.tuneTopRollerTable.log("Apply", false);
+    Translations.subsystemRollerTable.log("Spin-Up Time (sec)", 0);
+    Translations.subsystemRollerTable.log("Avg RPM (at target)", 0);
   }
 
   /**
@@ -75,7 +75,7 @@ public class TopRoller extends SubsystemBase {
    * @return The target RPM set in SmartDashboard
    */
   public double getTargetRPMFromDashboard() {
-    return SmartDashboard.getNumber("Subsystem: Roller/Target RPM Input", MotorConstants.kRollerTargetRPM);
+    return SmartDashboard.getNumber("Target RPM Input", MotorConstants.kRollerTargetRPM);
   }
 
   private void updateTopRollerMotorSettings() {
@@ -112,18 +112,18 @@ public class TopRoller extends SubsystemBase {
     }
 
     m_Motor.set(speed);
-    SmartDashboard.putNumber("Subsystem: Roller/Speed", speed);
+    Translations.subsystemRollerTable.log("Speed", speed);
   }
 
   /** Stop the top roller motor and report zero speed to dashboard. */
   public void stopRollerMotor() {
     m_Motor.stopMotor();
-    SmartDashboard.putNumber("Subsystem: Roller/Speed", 0);
+    Translations.subsystemRollerTable.log("Speed", 0);
   }
 
   public void setRPM(double targetRPM) {
     m_PIDController.setReference(targetRPM, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
-    SmartDashboard.putNumber("Subsystem: Roller/Target RPM", targetRPM);
+    Translations.subsystemRollerTable.log("Target RPM", targetRPM);
   }
 
   public double getRPM() {
@@ -179,16 +179,16 @@ public class TopRoller extends SubsystemBase {
       m_rpmSum = 0;
       m_rpmSampleCount = 0;
       // Reset displays for new cycle
-      SmartDashboard.putNumber("Subsystem: Roller/Spin-Up Time (sec)", 0);
-      SmartDashboard.putNumber("Subsystem: Roller/Avg RPM (at target)", 0);
+      Translations.subsystemRollerTable.log("Spin-Up Time (sec)", 0);
+      Translations.subsystemRollerTable.log("Avg RPM (at target)", 0);
     }
 
     // Detect spin-down: actual RPM drops below 100 (trigger released)
     if (currentRPM < 100 && m_wasAbove100RPM) {
       m_isSpinningUp = false;
       m_trackingAvgRPM = false;
-      SmartDashboard.putNumber("Subsystem: Roller/Spin-Up Time (sec)", 0);
-      SmartDashboard.putNumber("Subsystem: Roller/Avg RPM (at target)", 0);
+      Translations.subsystemRollerTable.log("Spin-Up Time (sec)", 0);
+      Translations.subsystemRollerTable.log("Avg RPM (at target)", 0);
     }
 
     m_wasAbove100RPM = currentRPM > 100;
@@ -200,7 +200,7 @@ public class TopRoller extends SubsystemBase {
       m_trackingAvgRPM = true;
       m_rpmSum = 0;
       m_rpmSampleCount = 0;
-      SmartDashboard.putNumber("Subsystem: Roller/Spin-Up Time (sec)", spinUpTime);
+      Translations.subsystemRollerTable.log("Spin-Up Time (sec)", spinUpTime);
       DriverStationErrors.reportWarning(
           String.format("TopRoller spin-up complete: %.3f sec to reach %.0f RPM", spinUpTime, targetRPM),
           false);
@@ -211,20 +211,20 @@ public class TopRoller extends SubsystemBase {
       m_rpmSum += currentRPM;
       m_rpmSampleCount++;
       double avgRPM = m_rpmSum / m_rpmSampleCount;
-      SmartDashboard.putNumber("Subsystem: Roller/Avg RPM (at target)", avgRPM);
+      Translations.subsystemRollerTable.log("Avg RPM (at target)", avgRPM);
     }
 
     // Telemetry for graphing
-    SmartDashboard.putNumber("Subsystem: Roller/Velocity (RPM)", currentRPM);
-    SmartDashboard.putNumber("Subsystem: Roller/Error (RPM)", error);
+    Translations.subsystemRollerTable.log("Velocity (RPM)", currentRPM);
+    Translations.subsystemRollerTable.log("Error (RPM)", error);
 
     double current = m_Motor.getOutputCurrent();
-    SmartDashboard.putNumber("Subsystem: Roller/Current", current);
+    Translations.subsystemRollerTable.log("Current", current);
 
     // Check if user pressed the Apply button
     if (SmartDashboard.getBoolean("TuneTopRoller/Apply", false)) {
       applyPIDFromDashboard();
-      SmartDashboard.putBoolean("TuneTopRoller/Apply", false);
+      Translations.tuneTopRollerTable.log("Apply", false);
     }
 
     LoggingUtils.logSpark("TopRoller", m_Motor, m_Encoder, current);

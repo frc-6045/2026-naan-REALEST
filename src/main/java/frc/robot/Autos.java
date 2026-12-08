@@ -41,6 +41,7 @@ import frc.robot.subsystems.shooterSystem.Feeder;
 import frc.robot.subsystems.shooterSystem.Flywheel;
 import frc.robot.subsystems.shooterSystem.Spindexer;
 import frc.robot.subsystems.shooterSystem.TopRoller;
+import frc.robot.Constants.Translations;
 
 public class Autos {
 
@@ -81,7 +82,7 @@ public class Autos {
 
     // Auto delays - configurable via SmartDashboard, use in PathPlanner as named commands
     NamedCommands.registerCommand("autoDelay1", Commands.defer(() ->
-      Commands.waitSeconds(SmartDashboard.getNumber(kAutoDelay1Key, 0.0)), Set.of()));
+      Commands.waitSeconds(Translations.autoDelay1TunableDouble.get()), Set.of()));
     NamedCommands.registerCommand("autoDelay2", Commands.defer(() ->
       Commands.waitSeconds(SmartDashboard.getNumber(kAutoDelay2Key, 0.0)), Set.of()));
     NamedCommands.registerCommand("autoDelay3", Commands.defer(() ->

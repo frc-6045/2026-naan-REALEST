@@ -62,7 +62,7 @@ public class LEDs extends SubsystemBase {
         m_ledBuffer = new AddressableLEDBuffer(LEDConstants.kLEDCount);
         m_led.setLength(m_ledBuffer.getLength());
         m_led.setData(m_ledBuffer);
-        m_led.start();
+        m_led.start(); // TODO: Seems to be an Alpha quirk, even the docs say this should work (as of 26/12/3)
     }
 
     /**

@@ -13,6 +13,11 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.TunableFloat;
+import org.wpilib.tunable.TunableInt;
+import org.wpilib.tunable.Tunables;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.driverstation.Alliance;
@@ -477,6 +482,14 @@ private static final int[] kRedAprilTagIDs = {8, 9, 10, 11};
     public static final TelemetryTable subsystemIntakePivotTable = Telemetry.getTable("Subsystem: Intake Pivot");
     public static final TelemetryTable subsystemLEDs = Telemetry.getTable("Subsystem: LEDs");
     public static final TelemetryTable subsystemFeeder = Telemetry.getTable("Subsystem: Feeder");
+    public static final TelemetryTable subsystemFlywheelTable = Telemetry.getTable("Subsystem: Flywheel");
+    public static final TelemetryTable tuneFlywheelTable = Telemetry.getTable("TuneFlywheel");
+    public static final TelemetryTable subsystemSpindexerTable = Telemetry.getTable("Subsystem: Spindexer");
+    public static final TelemetryTable subsystemRollerTable = Telemetry.getTable("Subsystem: Roller");
+    public static final TelemetryTable tuneTopRollerTable = Telemetry.getTable("TuneTopRoller");
+    public static final TunableDouble autoDelay1TunableDouble = Tunables.addDouble("autoDelay1", 0.0);
+    public static final TunableDouble autoDelay2TunableDouble = Tunables.addDouble("autoDelay2", 0.0);
+    public static final TunableDouble autoDelay3TunableDouble = Tunables.addDouble("autoDelay3", 0.0);
   }
 
 }

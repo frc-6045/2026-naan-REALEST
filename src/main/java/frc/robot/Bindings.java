@@ -51,10 +51,10 @@ public class Bindings {
 
         // Start: Reset Gyro
         // TODO: Figure out what the button functions have been changed to
-        m_driverController.start().onTrue(Commands.runOnce(() -> swerve.zeroGyroWithAlliance()));
+        m_driverController.menu().onTrue(Commands.runOnce(() -> swerve.zeroGyroWithAlliance()));
 
         // Back: Lock wheels in X pattern
-        m_driverController.back().whileTrue(Commands.run(() -> swerve.lock(), swerve));
+        m_driverController.view().whileTrue(Commands.run(() -> swerve.lock(), swerve));
 
         m_driverController.leftTrigger(.1).whileTrue(new TowerShot(flywheel, topRoller, feeder, spindexer, intakePivot, intake,
             ()->flywheel.getTargetRPMFromDashboard(), ()-> topRoller.getTargetRPMFromDashboard()));
@@ -120,7 +120,7 @@ public class Bindings {
 
 
         // Reset Gyro (operator backup)
-        m_operatorController.start().onTrue(Commands.runOnce(() -> swerve.zeroGyroWithAlliance()));
+        m_operatorController.menu().onTrue(Commands.runOnce(() -> swerve.zeroGyroWithAlliance()));
 
         // Rev shooter
         m_operatorController.rightTrigger(0.5).whileTrue(new RevShooter(flywheel, topRoller));
@@ -147,7 +147,7 @@ public class Bindings {
         m_operatorController.dpadLeft().whileTrue(new DeployIntake(intakePivot));
         m_operatorController.y().whileTrue(new StowIntake(intakePivot));
 
-        m_operatorController.back().whileTrue(new SequentialCommandGroup(
+        m_operatorController.view().whileTrue(new SequentialCommandGroup(
             new ScanForTarget(swerve,
                 () -> -MathUtil.applyDeadband(m_operatorController.getLeftY(), ControllerConstants.kDeadband),
                 () -> -MathUtil.applyDeadband(m_operatorController.getLeftX(), ControllerConstants.kDeadband)),
