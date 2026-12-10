@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import java.lang.annotation.Target;
 import java.util.Map;
 import java.util.Optional;
 
@@ -14,6 +15,7 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.TunableBoolean;
 import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.TunableFloat;
 import org.wpilib.tunable.TunableInt;
@@ -490,6 +492,18 @@ private static final int[] kRedAprilTagIDs = {8, 9, 10, 11};
     public static final TunableDouble autoDelay1TunableDouble = Tunables.addDouble("autoDelay1", 0.0);
     public static final TunableDouble autoDelay2TunableDouble = Tunables.addDouble("autoDelay2", 0.0);
     public static final TunableDouble autoDelay3TunableDouble = Tunables.addDouble("autoDelay3", 0.0);
+    public static final TunableDouble subsystemFlywheelTargetRPMOutput = Tunables.addDouble("Subsystem: Flywheel/Target RPM Input", MotorConstants.kShooterTargetRPM);
+    public static final TunableBoolean tuneFlywheelApply = Tunables.addBoolean("TuneFlywheel/Apply", false);
+    public static final TelemetryTable visionTable = Telemetry.getTable("Vision");
+    public static TunableDouble GetTunableDouble(String _keyName, Double _defaultValue) {
+      return Tunables.addDouble(_keyName, _defaultValue);
+    }
+    public static TunableBoolean GetTunableBoolean(String _keyName, Boolean _defaultValue) {
+      return Tunables.addBoolean(_keyName, _defaultValue);
+    }
+    public static TunableInt GetTunableInt(String _keyName, Integer _defaultValue) {
+      return Tunables.addInt(_keyName, _defaultValue);
+    }
   }
 
 }

@@ -1,6 +1,5 @@
 package frc.robot.commands.AutoCommands;
 
-import org.wpilib.command2.Command;
 import org.wpilib.command2.InstantCommand;
 import frc.robot.subsystems.shooterSystem.Flywheel;
 import frc.robot.subsystems.shooterSystem.TopRoller;

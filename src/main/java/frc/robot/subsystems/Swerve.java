@@ -378,12 +378,12 @@ public class Swerve extends SubsystemBase {
             Pose2d current = m_swerveDrive.getPose();
             m_swerveDrive.resetOdometry(
                 new Pose2d(current.getTranslation(), best.pose.getRotation()));
-            SmartDashboard.putString("Vision/HeadingReset",
+            Translations.visionTable.log("HeadingReset",
                 "Heading-only from " + bestCamName + " = "
                     + String.format("%.1f", best.pose.getRotation().getDegrees()) + "°");
         } else {
             zeroGyroWithAlliance();
-            SmartDashboard.putString("Vision/HeadingReset", "Fell back to alliance reset (no tags visible)");
+            Translations.visionTable.log("HeadingReset", "Fell back to alliance reset (no tags visible)");
         }
     }
 

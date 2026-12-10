@@ -75,7 +75,7 @@ public class TopRoller extends SubsystemBase {
    * @return The target RPM set in SmartDashboard
    */
   public double getTargetRPMFromDashboard() {
-    return SmartDashboard.getNumber("Target RPM Input", MotorConstants.kRollerTargetRPM);
+    return Translations.GetTunableDouble("Target RPM Input", MotorConstants.kRollerTargetRPM).get();
   }
 
   private void updateTopRollerMotorSettings() {
@@ -144,11 +144,11 @@ public class TopRoller extends SubsystemBase {
    * Call this when the "TuneTopRoller/Apply" button is pressed.
    */
   public void applyPIDFromDashboard() {
-    double p = SmartDashboard.getNumber("TuneTopRoller/P", MotorConstants.kRollerP);
-    double i = SmartDashboard.getNumber("TuneTopRoller/I", MotorConstants.kRollerI);
-    double d = SmartDashboard.getNumber("TuneTopRoller/D", MotorConstants.kRollerD);
-    double ff = SmartDashboard.getNumber("TuneTopRoller/FF", MotorConstants.kRollerFF);
-    double iZone = SmartDashboard.getNumber("TuneTopRoller/IZone", MotorConstants.kRollerIZone);
+    double p = Translations.GetTunableDouble("TuneTopRoller/P", MotorConstants.kRollerP).get();
+    double i = Translations.GetTunableDouble("TuneTopRoller/I", MotorConstants.kRollerI).get();
+    double d = Translations.GetTunableDouble("TuneTopRoller/D", MotorConstants.kRollerD).get();
+    double ff = Translations.GetTunableDouble("TuneTopRoller/FF", MotorConstants.kRollerFF).get();
+    double iZone = Translations.GetTunableDouble("TuneTopRoller/IZone", MotorConstants.kRollerIZone).get();
 
     SparkFlexConfig pidConfig = new SparkFlexConfig();
     pidConfig.closedLoop
@@ -168,7 +168,7 @@ public class TopRoller extends SubsystemBase {
   @Override
   public void periodic() {
     double currentRPM = getRPM();
-    double targetRPM = SmartDashboard.getNumber("Subsystem: Roller/Target RPM", 0);
+    double targetRPM = Translations.GetTunableInt("Subsystem: Roller/Target RPM", 0).get();
     double error = targetRPM - currentRPM;
 
     // Detect spin-up start: actual RPM crosses above 100
@@ -222,7 +222,7 @@ public class TopRoller extends SubsystemBase {
     Translations.subsystemRollerTable.log("Current", current);
 
     // Check if user pressed the Apply button
-    if (SmartDashboard.getBoolean("TuneTopRoller/Apply", false)) {
+    if (Translations.GetTunableBoolean("TuneTopRoller/Apply", false).get()) {
       applyPIDFromDashboard();
       Translations.tuneTopRollerTable.log("Apply", false);
     }

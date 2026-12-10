@@ -1,6 +1,5 @@
 package frc.robot.commands.IntakeCommands;
 
-import org.wpilib.system.Timer;
 import org.wpilib.command2.Command;
 import frc.robot.subsystems.IntakeSystem.IntakePivot;
 

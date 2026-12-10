@@ -89,7 +89,7 @@ public class Flywheel extends SubsystemBase {
    * @return The target RPM set in SmartDashboard
    */
   public double getTargetRPMFromDashboard() {
-    return SmartDashboard.getNumber("Subsystem: Flywheel/Target RPM Input", MotorConstants.kShooterTargetRPM);
+    return Translations.subsystemFlywheelTargetRPMOutput.get();
   }
 
   private void updateMotorSettings() {
@@ -159,11 +159,11 @@ public class Flywheel extends SubsystemBase {
    * Call this when the "TuneFlywheel/Apply" button is pressed.
    */
   public void applyPIDFromDashboard() {
-    double p = SmartDashboard.getNumber("TuneFlywheel/P", MotorConstants.kShooterP);
-    double i = SmartDashboard.getNumber("TuneFlywheel/I", MotorConstants.kShooterI);
-    double d = SmartDashboard.getNumber("TuneFlywheel/D", MotorConstants.kShooterD);
-    double ff = SmartDashboard.getNumber("TuneFlywheel/FF", MotorConstants.kShooterFF);
-    double iZone = SmartDashboard.getNumber("TuneFlywheel/IZone", MotorConstants.kShooterIZone);
+    double p = Translations.GetTunableDouble("TuneFlywheel/P", MotorConstants.kShooterP).get();
+    double i = Translations.GetTunableDouble("TuneFlywheel/I", MotorConstants.kShooterI).get();
+    double d = Translations.GetTunableDouble("TuneFlywheel/D", MotorConstants.kShooterD).get();
+    double ff = Translations.GetTunableDouble("TuneFlywheel/FF", MotorConstants.kShooterFF).get();
+    double iZone = Translations.GetTunableDouble("TuneFlywheel/IZone", MotorConstants.kShooterIZone).get();
 
     SparkFlexConfig pidConfig = new SparkFlexConfig();
     pidConfig.closedLoop
@@ -184,7 +184,7 @@ public class Flywheel extends SubsystemBase {
   @Override
   public void periodic() {
     double currentRPM = getRPM();
-    double targetRPM = SmartDashboard.getNumber("Subsystem: Flywheel/Target RPM", 0);
+    double targetRPM = Translations.GetTunableDouble("Subsystem: Flywheel/Target RPM", 0).get();
     double error = targetRPM - currentRPM;
 
     // Detect spin-up start: actual RPM crosses above 100
@@ -242,9 +242,9 @@ public class Flywheel extends SubsystemBase {
     Translations.subsystemFlywheelTable.log("Motor 2 Current", current2);
 
     // Check if user pressed the Apply button // TODO: Convert to tunable
-    if (SmartDashboard.getBoolean("TuneFlywheel/Apply", false)) {
+    if (Translations.GetTunableBoolean("TuneFlywheel/Apply", false).get()) {
       applyPIDFromDashboard();
-      SmartDashboard.putBoolean("TuneFlywheel/Apply", false);
+      Translations.tuneFlywheelApply.get();
     }
 
     LoggingUtils.logSpark("Flywheel/Motor1", m_FlywheelMotor1, m_Encoder1, current1);

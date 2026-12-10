@@ -1,10 +1,7 @@
 package frc.robot.commands.IntakeCommands;
 
-import org.wpilib.system.Timer;
 import org.wpilib.command2.Command;
 import frc.robot.subsystems.IntakeSystem.IntakePivot;
-
-import frc.robot.Constants.MotorConstants;
 
 public class IntakePivotSetpoint extends Command {
     private final IntakePivot m_Intake;

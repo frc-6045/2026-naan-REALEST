@@ -12,7 +12,6 @@ import com.pathplanner.lib.auto.NamedCommands;
 
 import org.wpilib.system.Timer;
 import org.wpilib.tunable.Selectable;
-import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.InstantCommand;
@@ -41,7 +40,6 @@ import frc.robot.subsystems.shooterSystem.Feeder;
 import frc.robot.subsystems.shooterSystem.Flywheel;
 import frc.robot.subsystems.shooterSystem.Spindexer;
 import frc.robot.subsystems.shooterSystem.TopRoller;
-import frc.robot.Constants.Translations;
 
 public class Autos {
 
@@ -84,9 +82,9 @@ public class Autos {
     NamedCommands.registerCommand("autoDelay1", Commands.defer(() ->
       Commands.waitSeconds(Translations.autoDelay1TunableDouble.get()), Set.of()));
     NamedCommands.registerCommand("autoDelay2", Commands.defer(() ->
-      Commands.waitSeconds(SmartDashboard.getNumber(kAutoDelay2Key, 0.0)), Set.of()));
+      Commands.waitSeconds(Translations.autoDelay2TunableDouble.get()), Set.of()));
     NamedCommands.registerCommand("autoDelay3", Commands.defer(() ->
-      Commands.waitSeconds(SmartDashboard.getNumber(kAutoDelay3Key, 0.0)), Set.of()));
+      Commands.waitSeconds(Translations.autoDelay3TunableDouble.get()), Set.of()));
 
     // Intake commands
     NamedCommands.registerCommand("deployIntake", new DeployIntake(intakePivot));
