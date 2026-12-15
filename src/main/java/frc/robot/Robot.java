@@ -6,6 +6,7 @@ package frc.robot;
 
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
@@ -114,7 +115,7 @@ public class Robot extends LoggedRobot {
     publishStaticDSInfoIfChanged();
 
     Logger.recordOutput("Battery/Voltage", RobotController.getBatteryVoltage());
-    var canStatus = RobotController.getCANStatus(); // TODO: This function now wants a bus id, figure out what that is and if any other code needs to be changed
+    var canStatus = RobotController.getCANStatus(CANPort.CAN_S0); // TODO: This function now wants a bus id, figure out what that is and if any other code needs to be changed
     Logger.recordOutput("CAN/BusUtilization", canStatus.percentBusUtilization);
     Logger.recordOutput("CAN/OffCount", canStatus.busOffCount);
     Logger.recordOutput("CAN/TxFullCount", canStatus.txFullCount);
