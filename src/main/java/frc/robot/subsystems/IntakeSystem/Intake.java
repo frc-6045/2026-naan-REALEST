@@ -81,8 +81,8 @@ public class Intake extends SubsystemBase {
 
   @Override
   public void periodic() {
-    m_IntakeMotorLeft.setVoltage(m_TargetSpeed);
-    m_IntakeMotorRight.setVoltage(-m_TargetSpeed);
+    m_IntakeMotorLeft.setThrottle(m_TargetSpeed);
+    m_IntakeMotorRight.setThrottle(-m_TargetSpeed);
     Translations.subsystemIntakeTable.log("Speed", m_TargetSpeed);
     Translations.subsystemIntakeTable.log("Left Actual Speed", m_LeftEncoder.getVelocity());
     Translations.subsystemIntakeTable.log("Right Actual Speed", m_RightEncoder.getVelocity());

@@ -112,7 +112,7 @@ public class TopRoller extends SubsystemBase {
       DriverStationErrors.reportWarning(warning, false);
     }
 
-    m_Motor.setVoltage(speed);
+    m_Motor.setThrottle(speed);
     Translations.subsystemRollerTable.log("Speed", speed);
   }
 

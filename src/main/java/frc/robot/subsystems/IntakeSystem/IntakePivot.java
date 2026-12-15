@@ -119,7 +119,7 @@ public double applyLimits(double speed) {
   @Override
   public void periodic() {
     double limitedSpeed = m_RampLimiter.calculate(m_TargetSpeed);
-    m_IntakeDeployMotor.setVoltage(limitedSpeed);
+    m_IntakeDeployMotor.setThrottle(limitedSpeed);
 
     double position = getAbsoluteEncoderReading();
     Translations.subsystemIntakePivotTable.log("Speed", limitedSpeed);

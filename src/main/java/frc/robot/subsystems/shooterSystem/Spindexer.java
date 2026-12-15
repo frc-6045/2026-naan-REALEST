@@ -59,7 +59,7 @@ public class Spindexer extends SubsystemBase {
       DriverStationErrors.reportWarning(warning, false);
     }
 
-    m_SpindexerMotor.setVoltage(speed);
+    m_SpindexerMotor.setThrottle(speed);
     Translations.subsystemSpindexerTable.log("Speed", speed);
   }
 

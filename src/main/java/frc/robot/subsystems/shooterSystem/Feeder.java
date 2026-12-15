@@ -67,8 +67,8 @@ public class Feeder extends SubsystemBase {
       DriverStationErrors.reportWarning(warning, false);
     }
 
-    m_FeederMotor.setVoltage(-speed);
-    m_IntakeBlackRollerMotor.setVoltage(speed);
+    m_FeederMotor.setThrottle(-speed);
+    m_IntakeBlackRollerMotor.setThrottle(speed);
     Translations.subsystemFeeder.log("Speed", -speed);
   }
 
@@ -88,8 +88,8 @@ public class Feeder extends SubsystemBase {
       DriverStationErrors.reportWarning(warning, false);
     }
 
-    if (runFeeder) m_FeederMotor.setVoltage(-speed);;
-    if (runBlackRoller) m_IntakeBlackRollerMotor.setVoltage(speed);
+    if (runFeeder) m_FeederMotor.setThrottle(-speed);;
+    if (runBlackRoller) m_IntakeBlackRollerMotor.setThrottle(speed);
     Translations.subsystemFeeder.log("Speed", -speed);
   }
 
