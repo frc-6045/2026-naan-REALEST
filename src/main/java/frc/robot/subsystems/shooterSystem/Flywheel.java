@@ -106,13 +106,14 @@ public class Flywheel extends SubsystemBase {
         .p(MotorConstants.kShooterP)
         .i(MotorConstants.kShooterI)
         .d(MotorConstants.kShooterD)
-        .velocityFF(MotorConstants.kShooterFF) // TODO: Figure this out
         .iZone(MotorConstants.kShooterIZone);
+    m_config.closedLoop.feedForward
+        .kV(MotorConstants.kShooterFF);
     // Tighter velocity-feedback filter (default is 64-sample average over 100ms — way too
     // laggy for a flywheel). Brings closed-loop response in line with TopRoller.
     m_config.encoder
-        .uvwAverageDepth(2) // TODO: Also figure this out
-        .uvwMeasurementPeriod(10);
+        .quadratureAverageDepth(2) // TODO: Hopefully replacing uvw with quadrature is okay... I remember these values didn't seem to change much function anyway though
+        .quadratureMeasurementPeriod(10);
   }
 
   public void setSpeed(double speed) {
@@ -137,8 +138,8 @@ public class Flywheel extends SubsystemBase {
   }
 
   public void setTargetRPM(double targetRPM) {
-    m_FlywheelPIDController1.setReference(targetRPM, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
-    m_FlywheelPIDController2.setReference(targetRPM, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
+    m_FlywheelPIDController1.setSetpoint(targetRPM, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
+    m_FlywheelPIDController2.setSetpoint(targetRPM, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
     Translations.subsystemFlywheelTable.log("Target RPM", targetRPM);
   }
 
@@ -171,8 +172,9 @@ public class Flywheel extends SubsystemBase {
         .p(p)
         .i(i)
         .d(d)
-        .velocityFF(ff)
         .iZone(iZone);
+    pidConfig.closedLoop.feedForward
+        .kV(ff);
 
     m_FlywheelMotor1.configure(pidConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     m_FlywheelMotor2.configure(pidConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);

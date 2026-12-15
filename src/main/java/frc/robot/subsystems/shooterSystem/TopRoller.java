@@ -85,17 +85,19 @@ public class TopRoller extends SubsystemBase {
         .inverted(true)
         .smartCurrentLimit(MotorConstants.kTopRollerCurrentLimit);
     m_rollerConfig.encoder
-        .velocityConversionFactor(1.0)  // 1:1, no gearing - raw motor RPM
-        .positionConversionFactor(1.0)
-        .uvwAverageDepth(2)
-        .uvwMeasurementPeriod(10);
+        // TODO: Removed these because 1 is probably the default value anyway. Maybe countsPerRevolution would be a replacement
+        // .velocityConversionFactor(1.0)  // 1:1, no gearing - raw motor RPM
+        // .positionConversionFactor(1.0)
+        .quadratureAverageDepth(2) // TODO: Hopefully replacing uvw with quadrature is okay
+        .quadratureMeasurementPeriod(10);
     m_rollerConfig.closedLoop
         .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
         .p(MotorConstants.kRollerP)
         .i(MotorConstants.kRollerI)
         .d(MotorConstants.kRollerD)
-        .velocityFF(MotorConstants.kRollerFF)
         .iZone(MotorConstants.kRollerIZone);
+    m_rollerConfig.closedLoop.feedForward
+        .kV(MotorConstants.kRollerFF);
   }
 
   /**
@@ -123,7 +125,7 @@ public class TopRoller extends SubsystemBase {
   }
 
   public void setRPM(double targetRPM) {
-    m_PIDController.setReference(targetRPM, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
+    m_PIDController.setSetpoint(targetRPM, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
     Translations.subsystemRollerTable.log("Target RPM", targetRPM);
   }
 
@@ -156,8 +158,9 @@ public class TopRoller extends SubsystemBase {
         .p(p)
         .i(i)
         .d(d)
-        .velocityFF(ff)
         .iZone(iZone);
+    pidConfig.closedLoop.feedForward
+        .kV(ff);
 
     m_Motor.configure(pidConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
 
