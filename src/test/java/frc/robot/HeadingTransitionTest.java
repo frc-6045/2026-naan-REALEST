@@ -39,7 +39,7 @@ class HeadingTransitionTest {
 
         DriverStationSim.setEnabled(false);
         DriverStationSim.setAutonomous(false);
-        DriverStationSim.setAllianceStationId(AllianceStationID.Red1);
+        DriverStationSim.setAllianceStationId(AllianceStationID.RED_1);
         DriverStationSim.notifyNewData();
     }
 
