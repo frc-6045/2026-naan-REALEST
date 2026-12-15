@@ -15,6 +15,7 @@ import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.filter.SlewRateLimiter;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
@@ -36,7 +37,7 @@ public class IntakePivot extends SubsystemBase {
 
   @SuppressWarnings("deprecation")
   public IntakePivot() {
-    m_IntakeDeployMotor = new SparkFlex(MotorConstants.kIntakeDeployMotorCanID, MotorType.kBrushless);
+    m_IntakeDeployMotor = new SparkFlex(CANPort.CAN_S0, MotorConstants.kIntakeDeployMotorCanID, MotorType.kBrushless); // TODO: Not sure what to put for CANPort
     m_AbsoluteEncoder = m_IntakeDeployMotor.getAbsoluteEncoder();
     m_PID = new PIDController(2,0,0);
     m_PID.enableContinuousInput(0, 1);
@@ -104,11 +105,11 @@ public double applyLimits(double speed) {
   }
 
   public double getCurrent() {
-    return m_IntakeDeployMotor.getOutputCurrent();
+    return m_IntakeDeployMotor.getOutputCurrent().get();
   }
 
   public double getAbsoluteEncoderReading() {
-    return m_AbsoluteEncoder.getPosition();
+    return m_AbsoluteEncoder.getPosition().get();
   }
 
   public boolean atSetpoint() {
@@ -118,7 +119,7 @@ public double applyLimits(double speed) {
   @Override
   public void periodic() {
     double limitedSpeed = m_RampLimiter.calculate(m_TargetSpeed);
-    m_IntakeDeployMotor.set(limitedSpeed);
+    m_IntakeDeployMotor.setVoltage(limitedSpeed);
 
     double position = getAbsoluteEncoderReading();
     Translations.subsystemIntakePivotTable.log("Speed", limitedSpeed);
@@ -131,9 +132,9 @@ public double applyLimits(double speed) {
     Logger.recordOutput("IntakePivot/PIDSetpoint", m_PID.getSetpoint());
     Logger.recordOutput("IntakePivot/PIDError", m_PID.getError());
     Logger.recordOutput("IntakePivot/AtSetpoint", m_PID.atSetpoint());
-    Logger.recordOutput("IntakePivot/AppliedOutput", m_IntakeDeployMotor.getAppliedOutput());
-    Logger.recordOutput("IntakePivot/BusVoltage", m_IntakeDeployMotor.getBusVoltage());
-    Logger.recordOutput("IntakePivot/OutputCurrent", m_IntakeDeployMotor.getOutputCurrent());
-    Logger.recordOutput("IntakePivot/MotorTemperature", m_IntakeDeployMotor.getMotorTemperature());
+    Logger.recordOutput("IntakePivot/AppliedOutput", m_IntakeDeployMotor.getAppliedOutput().get());
+    Logger.recordOutput("IntakePivot/BusVoltage", m_IntakeDeployMotor.getBusVoltage().get());
+    Logger.recordOutput("IntakePivot/OutputCurrent", m_IntakeDeployMotor.getOutputCurrent().get());
+    Logger.recordOutput("IntakePivot/MotorTemperature", m_IntakeDeployMotor.getMotorTemperature().get());
   }
 }

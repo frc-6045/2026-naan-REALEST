@@ -12,6 +12,7 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
@@ -29,8 +30,8 @@ public class Feeder extends SubsystemBase {
 
   @SuppressWarnings("deprecation")
   public Feeder() {
-    m_FeederMotor = new SparkFlex(MotorConstants.kFeederMotorCanID, MotorType.kBrushless);
-    m_IntakeBlackRollerMotor = new SparkFlex(MotorConstants.kIntakeBlackRollerMotorCanID, MotorType.kBrushless);
+    m_FeederMotor = new SparkFlex(CANPort.CAN_S0, MotorConstants.kFeederMotorCanID, MotorType.kBrushless); // TODO: Not sure what to put for CANPort
+    m_IntakeBlackRollerMotor = new SparkFlex(CANPort.CAN_S0, MotorConstants.kIntakeBlackRollerMotorCanID, MotorType.kBrushless);
     m_FeederEncoder = m_FeederMotor.getEncoder();
     m_BlackRollerEncoder = m_IntakeBlackRollerMotor.getEncoder();
 
@@ -66,8 +67,8 @@ public class Feeder extends SubsystemBase {
       DriverStationErrors.reportWarning(warning, false);
     }
 
-    m_FeederMotor.set(-speed);
-    m_IntakeBlackRollerMotor.set(speed);
+    m_FeederMotor.setVoltage(-speed);
+    m_IntakeBlackRollerMotor.setVoltage(speed);
     Translations.subsystemFeeder.log("Speed", -speed);
   }
 
@@ -87,8 +88,8 @@ public class Feeder extends SubsystemBase {
       DriverStationErrors.reportWarning(warning, false);
     }
 
-    if (runFeeder) m_FeederMotor.set(-speed);
-    if (runBlackRoller) m_IntakeBlackRollerMotor.set(speed);
+    if (runFeeder) m_FeederMotor.setVoltage(-speed);;
+    if (runBlackRoller) m_IntakeBlackRollerMotor.setVoltage(speed);
     Translations.subsystemFeeder.log("Speed", -speed);
   }
 
@@ -99,13 +100,13 @@ public class Feeder extends SubsystemBase {
   }
 
   public double getCurrent() {
-    return m_FeederMotor.getOutputCurrent();
+    return m_FeederMotor.getOutputCurrent().get();
   }
 
   @Override
   public void periodic() {
-    double feederCurrent = m_FeederMotor.getOutputCurrent();
-    double blackRollerCurrent = m_IntakeBlackRollerMotor.getOutputCurrent();
+    double feederCurrent = m_FeederMotor.getOutputCurrent().get();
+    double blackRollerCurrent = m_IntakeBlackRollerMotor.getOutputCurrent().get();
     Translations.subsystemFeeder.log("Current", feederCurrent);
 
     LoggingUtils.logSpark("Feeder/FeederMotor", m_FeederMotor, m_FeederEncoder, feederCurrent);

@@ -15,6 +15,7 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
@@ -42,7 +43,7 @@ public class TopRoller extends SubsystemBase {
   private boolean m_wasAbove100RPM = false;
 
   public TopRoller() {
-    m_Motor = new SparkFlex(MotorConstants.kTopRollerMotorCanID, MotorType.kBrushless);
+    m_Motor = new SparkFlex(CANPort.CAN_S0, MotorConstants.kTopRollerMotorCanID, MotorType.kBrushless); // TODO: Not sure what to put for CANPort
 
     updateTopRollerMotorSettings();
     m_Motor.configure(m_rollerConfig, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
@@ -111,7 +112,7 @@ public class TopRoller extends SubsystemBase {
       DriverStationErrors.reportWarning(warning, false);
     }
 
-    m_Motor.set(speed);
+    m_Motor.setVoltage(speed);
     Translations.subsystemRollerTable.log("Speed", speed);
   }
 
@@ -127,7 +128,7 @@ public class TopRoller extends SubsystemBase {
   }
 
   public double getRPM() {
-    return m_Encoder.getVelocity();
+    return m_Encoder.getVelocity().get();
   }
 
   public boolean isAtTargetSpeed(double targetRPM) {
@@ -136,7 +137,7 @@ public class TopRoller extends SubsystemBase {
   }
 
   public double getCurrent() {
-    return m_Motor.getOutputCurrent();
+    return m_Motor.getOutputCurrent().get();
   }
 
   /**
@@ -218,7 +219,7 @@ public class TopRoller extends SubsystemBase {
     Translations.subsystemRollerTable.log("Velocity (RPM)", currentRPM);
     Translations.subsystemRollerTable.log("Error (RPM)", error);
 
-    double current = m_Motor.getOutputCurrent();
+    double current = .get();
     Translations.subsystemRollerTable.log("Current", current);
 
     // Check if user pressed the Apply button

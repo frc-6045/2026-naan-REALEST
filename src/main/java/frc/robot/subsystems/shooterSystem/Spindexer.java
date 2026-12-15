@@ -12,6 +12,7 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
@@ -27,7 +28,7 @@ public class Spindexer extends SubsystemBase {
 
   @SuppressWarnings("deprecation")
   public Spindexer() {
-    m_SpindexerMotor = new SparkFlex(MotorConstants.kSpindexerMotorCanID, MotorType.kBrushless);
+    m_SpindexerMotor = new SparkFlex(CANPort.CAN_S0, MotorConstants.kSpindexerMotorCanID, MotorType.kBrushless); // TODO: Not sure what to put for CANPort
 
     updateMotorSettings();
     m_SpindexerMotor.configure(m_config, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
@@ -58,7 +59,7 @@ public class Spindexer extends SubsystemBase {
       DriverStationErrors.reportWarning(warning, false);
     }
 
-    m_SpindexerMotor.set(speed);
+    m_SpindexerMotor.setVoltage(speed);
     Translations.subsystemSpindexerTable.log("Speed", speed);
   }
 
@@ -68,17 +69,17 @@ public class Spindexer extends SubsystemBase {
   }
 
   public double getRPM() {
-    return m_Encoder.getVelocity();
+    return m_Encoder.getVelocity().get();
   }
 
   public double getCurrent() {
-    return m_SpindexerMotor.getOutputCurrent();
+    return m_SpindexerMotor.getOutputCurrent().get();
   }
 
   @Override
   public void periodic() {
     Translations.subsystemSpindexerTable.log("Velocity (RPM)", getRPM());
-    double current = m_SpindexerMotor.getOutputCurrent();
+    double current = getCurrent();
     Translations.subsystemSpindexerTable.log("Current", current);
 
     LoggingUtils.logSpark("Spindexer", m_SpindexerMotor, m_Encoder, current);

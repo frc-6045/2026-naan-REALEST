@@ -15,6 +15,7 @@ import com.revrobotics.spark.SparkLowLevel.ControlType;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
@@ -45,8 +46,8 @@ public class Flywheel extends SubsystemBase {
   private boolean m_wasAbove100RPM = false;
 
   public Flywheel() {
-    m_FlywheelMotor1 = new SparkFlex(MotorConstants.kShooterMotor1CanID, MotorType.kBrushless);
-    m_FlywheelMotor2 = new SparkFlex(MotorConstants.kShooterMotor2CanID, MotorType.kBrushless);
+    m_FlywheelMotor1 = new SparkFlex(CANPort.CAN_S0, MotorConstants.kShooterMotor1CanID, MotorType.kBrushless); // TODO: not sure what to put for CANPort
+    m_FlywheelMotor2 = new SparkFlex(CANPort.CAN_S0, MotorConstants.kShooterMotor2CanID, MotorType.kBrushless);
 
     updateMotorSettings();
 
@@ -142,7 +143,7 @@ public class Flywheel extends SubsystemBase {
   }
 
   public double getRPM() {
-    return (m_Encoder1.getVelocity() + m_Encoder2.getVelocity()) / 2.0; // TODO: Figure out REV signals
+    return (m_Encoder1.getVelocity().get() + m_Encoder2.getVelocity().get()) / 2.0; // TODO: Figure out REV signals
   }
 
   public boolean isAtTargetSpeed(double targetRPM) {
@@ -151,7 +152,7 @@ public class Flywheel extends SubsystemBase {
   }
 
   public double getAvgCurrent() {
-    return (m_FlywheelMotor1.getOutputCurrent()+m_FlywheelMotor2.getOutputCurrent())/2;
+    return (m_FlywheelMotor1.getOutputCurrent().get()+m_FlywheelMotor2.getOutputCurrent().get())/2;
   }
 
   /**

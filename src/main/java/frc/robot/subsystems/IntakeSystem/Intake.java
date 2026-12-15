@@ -13,6 +13,7 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
@@ -32,8 +33,8 @@ public class Intake extends SubsystemBase {
 
   @SuppressWarnings("deprecation")
   public Intake() {
-    m_IntakeMotorLeft = new SparkFlex(MotorConstants.kIntakeMotorLeftCanID, MotorType.kBrushless);
-    m_IntakeMotorRight = new SparkFlex(MotorConstants.kIntakeMotorRightCanID, MotorType.kBrushless);
+    m_IntakeMotorLeft = new SparkFlex(CANPort.CAN_S0, MotorConstants.kIntakeMotorLeftCanID, MotorType.kBrushless); // TODO: not sure what to put for CANPort
+    m_IntakeMotorRight = new SparkFlex(CANPort.CAN_S0, MotorConstants.kIntakeMotorRightCanID, MotorType.kBrushless);
     m_LeftEncoder = m_IntakeMotorLeft.getEncoder();
     m_RightEncoder = m_IntakeMotorRight.getEncoder();
 
@@ -75,13 +76,13 @@ public class Intake extends SubsystemBase {
   }
 
   public double getCurrent() {
-    return m_IntakeMotorLeft.getOutputCurrent();
+    return m_IntakeMotorLeft.getOutputCurrent().get();
   }
 
   @Override
   public void periodic() {
-    m_IntakeMotorLeft.set(m_TargetSpeed);
-    m_IntakeMotorRight.set(-m_TargetSpeed);
+    m_IntakeMotorLeft.setVoltage(m_TargetSpeed);
+    m_IntakeMotorRight.setVoltage(-m_TargetSpeed);
     Translations.subsystemIntakeTable.log("Speed", m_TargetSpeed);
     Translations.subsystemIntakeTable.log("Left Actual Speed", m_LeftEncoder.getVelocity());
     Translations.subsystemIntakeTable.log("Right Actual Speed", m_RightEncoder.getVelocity());
