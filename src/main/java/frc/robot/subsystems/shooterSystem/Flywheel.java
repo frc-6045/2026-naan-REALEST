@@ -187,7 +187,7 @@ public class Flywheel extends SubsystemBase {
   @Override
   public void periodic() {
     double currentRPM = getRPM();
-    double targetRPM = Translations.GetTunableDouble("Subsystem: Flywheel/Target RPM", 0).get();
+    double targetRPM = Translations.GetTunableDouble("Subsystem: Flywheel/Target RPM", 0.0).get();
     double error = targetRPM - currentRPM;
 
     // Detect spin-up start: actual RPM crosses above 100
