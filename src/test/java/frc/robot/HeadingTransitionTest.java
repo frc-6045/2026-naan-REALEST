@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.hardware.hal.HAL;
+import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.opmode.Autonomous;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.command2.CommandScheduler;
 import frc.robot.subsystems.Swerve;
@@ -32,13 +34,13 @@ class HeadingTransitionTest {
 
     @BeforeEach
     void setupHal() {
-        HAL.initialize(500, 0);
-        // Clear any NT state so Limelight pose entries are unambiguously absent.
+        HAL.initialize();
+        // Clear any NgT state so Limelight pose entries are unambiguously absent.
         NetworkTableInstance.getDefault().getTable("limelight-bottom").getEntry("botpose_wpiblue").unpublish();
         NetworkTableInstance.getDefault().getTable("limelight-top").getEntry("botpose_wpiblue").unpublish();
 
         DriverStationSim.setEnabled(false);
-        DriverStationSim.setAutonomous(false);
+        DriverStationSim.setRobotMode(RobotMode.AUTONOMOUS);
         DriverStationSim.setAllianceStationId(AllianceStationID.RED_1);
         DriverStationSim.notifyNewData();
     }
@@ -65,7 +67,7 @@ class HeadingTransitionTest {
             // Transition: disabled-auto → enabled-teleop. Limelight has not published a
             // fresh frame, so any vision-based heading reset would fall back to the
             // alliance hardcode (180° on red).
-            DriverStationSim.setAutonomous(false);
+            DriverStationSim.setRobotMode(RobotMode.AUTONOMOUS);
             DriverStationSim.setEnabled(true);
             DriverStationSim.notifyNewData();
 
