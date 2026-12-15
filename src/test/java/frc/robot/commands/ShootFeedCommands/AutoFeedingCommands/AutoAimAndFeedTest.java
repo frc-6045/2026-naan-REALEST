@@ -20,7 +20,7 @@ class AutoAimAndFeedTest {
             FieldConstants.kAllianceZoneDepthMeters - FieldConstants.kHubHalfSideMeters;
 
     private static Pose2d poseAt(double x, double y) {
-        return new Pose2d(x, y, Rotation2d.kZero);
+        return new Pose2d(x, y, Rotation2d.ZERO);
     }
 
     @Test
