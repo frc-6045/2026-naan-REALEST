@@ -125,8 +125,8 @@ public class Flywheel extends SubsystemBase {
       DriverStationErrors.reportWarning(warning, false);
     }
 
-    m_FlywheelMotor1.set(speed);
-    m_FlywheelMotor2.set(speed);
+    m_FlywheelMotor1.setThrottle(speed);
+    m_FlywheelMotor2.setThrottle(speed);
     Translations.subsystemFlywheelTable.log("Speed", speed);
   }
 
@@ -237,8 +237,8 @@ public class Flywheel extends SubsystemBase {
     Translations.subsystemFlywheelTable.log("Motor 2 Velocity", m_Encoder2.getVelocity());
     Translations.subsystemFlywheelTable.log("Error (RPM)", error);
 
-    double current1 = m_FlywheelMotor1.getOutputCurrent();
-    double current2 = m_FlywheelMotor2.getOutputCurrent();
+    double current1 = m_FlywheelMotor1.getOutputCurrent().get();
+    double current2 = m_FlywheelMotor2.getOutputCurrent().get();
     Translations.subsystemFlywheelTable.log("Motor 1 Current", current1);
     Translations.subsystemFlywheelTable.log("Motor 2 Current", current2);
 

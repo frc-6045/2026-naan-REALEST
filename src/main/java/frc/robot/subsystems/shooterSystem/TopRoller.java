@@ -219,7 +219,7 @@ public class TopRoller extends SubsystemBase {
     Translations.subsystemRollerTable.log("Velocity (RPM)", currentRPM);
     Translations.subsystemRollerTable.log("Error (RPM)", error);
 
-    double current = .get();
+    double current = m_Motor.getOutputCurrent().get();
     Translations.subsystemRollerTable.log("Current", current);
 
     // Check if user pressed the Apply button
