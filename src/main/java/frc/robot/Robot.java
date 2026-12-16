@@ -122,7 +122,7 @@ public class Robot extends LoggedRobot {
     Logger.recordOutput("CAN/ReceiveErrorCount", canStatus.receiveErrorCount);
     Logger.recordOutput("CAN/TransmitErrorCount", canStatus.transmitErrorCount);
 
-    m_robotContainer.recordPeriodicOutputs();
+    // m_robotContainer.recordPeriodicOutputs();
   }
 
   /** Publish DS-static fields only when they change. Cheap when nothing's changed (5 lookups + equality checks). */

@@ -22,6 +22,7 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.DriverStation;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.power.PowerDistribution;
 import org.wpilib.hardware.power.PowerDistribution.ModuleType;
 import org.wpilib.command2.Command;
@@ -38,7 +39,7 @@ public class RobotContainer {
   private final Feeder m_Feeder = new Feeder();
   private final Swerve m_Swerve = new Swerve();
   private final LEDs m_LEDs = new LEDs(m_Flywheel, m_TopRoller, m_Feeder);
-  private final PowerDistribution m_pdh = new PowerDistribution(1, ModuleType.REV); // TODO: Figure out if this is broken broken or just alpha shenanigans
+  private final PowerDistribution m_pdh = new PowerDistribution(CANPort.CAN_S0, 1, ModuleType.REV); // TODO: Figure out if this is broken broken or just alpha shenanigans
 
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort);
@@ -47,10 +48,10 @@ public class RobotContainer {
   // private final CommandXboxController m_testController =
   //     new CommandXboxController(OperatorConstants.kTestControllerPort);
 
-  private final ControllerLogger m_driverControllerLogger =
-      new ControllerLogger("Driver", m_driverController);
-  private final ControllerLogger m_operatorControllerLogger =
-      new ControllerLogger("Operator", m_operatorController);
+  // private final ControllerLogger m_driverControllerLogger =
+  //     new ControllerLogger("Driver", m_driverController);
+  // private final ControllerLogger m_operatorControllerLogger =
+  //     new ControllerLogger("Operator", m_operatorController);
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -120,17 +121,17 @@ public class RobotContainer {
   }
 
   /** Per-tick AdvantageKit outputs that live at the RobotContainer level (PDH + controller inputs). */
-  public void recordPeriodicOutputs() {
-    //Logger.recordOutput("PDH/TotalCurrent", m_pdh.getTotalCurrent());
-    //Logger.recordOutput("PDH/Voltage", m_pdh.getVoltage());
-    Logger.recordOutput("PDH/Temperature", m_pdh.getTemperature());
-    Logger.recordOutput("PDH/TotalEnergy", m_pdh.getTotalEnergy());
-    Logger.recordOutput("PDH/TotalPower", m_pdh.getTotalPower());
-    //Logger.recordOutput("PDH/ChannelCurrents", m_pdh.getAllCurrents());
+  // public void recordPeriodicOutputs() {
+  //   //Logger.recordOutput("PDH/TotalCurrent", m_pdh.getTotalCurrent());
+  //   //Logger.recordOutput("PDH/Voltage", m_pdh.getVoltage());
+  //   Logger.recordOutput("PDH/Temperature", m_pdh.getTemperature());
+  //   Logger.recordOutput("PDH/TotalEnergy", m_pdh.getTotalEnergy());
+  //   Logger.recordOutput("PDH/TotalPower", m_pdh.getTotalPower());
+  //   //Logger.recordOutput("PDH/ChannelCurrents", m_pdh.getAllCurrents());
 
-    // m_driverControllerLogger.record();
-    // m_operatorControllerLogger.record();
-  }
+  //   // m_driverControllerLogger.record();
+  //   // m_operatorControllerLogger.record();
+  // }
 
   /**
    * Per-controller telemetry logger. Continuous analog signals (sticks/triggers) publish

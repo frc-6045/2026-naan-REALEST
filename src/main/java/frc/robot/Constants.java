@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 import java.util.Map;
 import java.util.Optional;
 
-import org.wpilib.fields.AprilTagFieldLayout; // TODO: wait for the alpha to support this or give a code example because i've been looking for it for an hour and have given up
+import org.wpilib.fields.Field;
 import org.wpilib.fields.Fields;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Translation2d;
@@ -300,8 +300,7 @@ private static final int[] kRedAprilTagIDs = {8, 9, 10, 11};
   }
 
   public static class FieldConstants {
-    public static final AprilTagFieldLayout kFieldLayout =
-        AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
+    public static final Field kFieldLayout =  Field.loadField(Fields.DEFAULT_FIELD);
 
     // 2026 REBUILT field dimensions, sourced from the loaded AprilTag layout so
     // they stay in sync with WPILib's field constants.
