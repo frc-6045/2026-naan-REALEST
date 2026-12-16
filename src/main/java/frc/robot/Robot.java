@@ -12,11 +12,12 @@ import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import frc.robot.Constants.DrivebaseConstants;
 import frc.robot.Constants.Mode;
-import frc.robot.Constants.Translations;
 import frc.robot.subsystems.LEDs.LEDState;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
@@ -34,6 +35,7 @@ public class Robot extends LoggedRobot {
   private Command m_autonomousCommand;
   private final RobotContainer m_robotContainer;
   private final Timer m_disabledTimer = new Timer();
+  private final TelemetryTable m_telemetry = Telemetry.getTable("Robot");
 
   // Cached DS info — only republished on change, not every loop. The DS strings (alliance,
   // event name, match number, match type) only become available after FMS connects and
@@ -103,7 +105,7 @@ public class Robot extends LoggedRobot {
     // block in order for anything in the Command-based framework to work.
     CommandScheduler.getInstance().run();
     //SmartDashboard.putData(CommandScheduler.getInstance());
-    Translations.telemetryTable.log("ROBOT current draw", m_robotContainer.getRobotCurrentDraw());
+    m_telemetry.log("Current draw", m_robotContainer.getRobotCurrentDraw());
 
     // Per-loop dynamic DS state (these change throughout the match)
     Logger.recordOutput("DS/MatchTime", MatchState.getMatchTime());

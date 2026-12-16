@@ -9,7 +9,6 @@ import org.wpilib.tunable.Tunable;
 import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.Tunables;
 
-import frc.robot.Constants.Translations;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.ParallelCommandGroup;
 import org.wpilib.command2.SequentialCommandGroup;
@@ -44,10 +43,7 @@ public class Bindings {
         CommandXboxController m_operatorController,
         Intake intake, IntakePivot intakePivot, Spindexer spindexer, Flywheel flywheel, TopRoller topRoller, Feeder feeder, Swerve swerve, LEDs leds
     ) {
-
-        // Initialize SmartDashboard tuning values
-        Translations.telemetryTable.log("TuneShot/Flywheel RPM", MotorConstants.kTowerShotFlywheelRPM);
-        Translations.telemetryTable.log("TuneShot/TopRoller RPM", MotorConstants.kTowerShotTopRollerRPM);
+        
 
         /*============================*/
         /*      Driver Bindings       */
