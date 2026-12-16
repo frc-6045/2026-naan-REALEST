@@ -11,6 +11,8 @@ import com.revrobotics.PersistMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.hardware.bus.CANPort;
@@ -19,7 +21,6 @@ import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
-import frc.robot.Constants.Translations;
 import frc.robot.util.LoggingUtils;
 import org.littletonrobotics.junction.Logger;
 
@@ -29,6 +30,7 @@ public class Intake extends SubsystemBase {
   private final RelativeEncoder m_LeftEncoder;
   private final RelativeEncoder m_RightEncoder;
   private final SparkFlexConfig m_config = new SparkFlexConfig();
+  private final TelemetryTable m_telemetry = Telemetry.getTable("Intake");
   private double m_TargetSpeed = 0.0;
 
   @SuppressWarnings("deprecation")
@@ -43,7 +45,7 @@ public class Intake extends SubsystemBase {
     m_IntakeMotorRight.configure(m_config, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
 
     // Initialize SmartDashboard values
-    Translations.subsystemIntakeTable.log("Subsystem: Intake/Speed", 0);
+    m_telemetry.log("Subsystem: Intake/Speed", 0);
   }
 
   private void updateMotorSettings() {
@@ -83,10 +85,10 @@ public class Intake extends SubsystemBase {
   public void periodic() {
     m_IntakeMotorLeft.setThrottle(m_TargetSpeed);
     m_IntakeMotorRight.setThrottle(-m_TargetSpeed);
-    Translations.subsystemIntakeTable.log("Speed", m_TargetSpeed);
-    Translations.subsystemIntakeTable.log("Left Actual Speed", m_LeftEncoder.getVelocity());
-    Translations.subsystemIntakeTable.log("Right Actual Speed", m_RightEncoder.getVelocity());
-    Translations.subsystemIntakeTable.log("Velocity", m_TargetSpeed);
+    m_telemetry.log("Speed", m_TargetSpeed);
+    m_telemetry.log("Left Actual Speed", m_LeftEncoder.getVelocity());
+    m_telemetry.log("Right Actual Speed", m_RightEncoder.getVelocity());
+    m_telemetry.log("Velocity", m_TargetSpeed);
 
     Logger.recordOutput("Intake/TargetSpeed", m_TargetSpeed);
     LoggingUtils.logSpark("Intake/Left", m_IntakeMotorLeft, m_LeftEncoder);

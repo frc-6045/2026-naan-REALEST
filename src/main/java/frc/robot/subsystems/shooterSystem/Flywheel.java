@@ -20,9 +20,13 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.system.Timer;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
-import frc.robot.Constants.Translations;
 import frc.robot.util.LoggingUtils;
 
 @SuppressWarnings({"deprecation","removal"})
@@ -33,6 +37,9 @@ public class Flywheel extends SubsystemBase {
   private final RelativeEncoder m_Encoder2;
   private final SparkClosedLoopController m_FlywheelPIDController1;
   private final SparkClosedLoopController m_FlywheelPIDController2;
+  private final TunableDouble m_targetRPM = Tunables.addDouble("Flywheel target RPM", 676.0);
+  private final TunableDouble m_tuneP = Tunables.addDouble("Flywheel P", getAvgCurrent());
+  private final TelemetryTable m_telemetry = Telemetry.getTable("Flywheel");
   private final SparkFlexConfig m_config = new SparkFlexConfig();
 
   // Spin-up timing
@@ -64,14 +71,14 @@ public class Flywheel extends SubsystemBase {
     m_Encoder2 = m_FlywheelMotor2.getEncoder();
 
     // Initialize SmartDashboard values
-    Translations.subsystemFlywheelTable.log("Target RPM Input", MotorConstants.kShooterTargetRPM);
-    Translations.subsystemFlywheelTable.log("Target RPM", 0);
-    Translations.subsystemFlywheelTable.log("Speed", 0);
-    Translations.subsystemFlywheelTable.log("Velocity (RPM)", 0);
-    Translations.subsystemFlywheelTable.log("Motor 1 Velocity", 0);
-    Translations.subsystemFlywheelTable.log("Motor 2 Velocity", 0);
-    Translations.subsystemFlywheelTable.log("Motor 1 Current", 0);
-    Translations.subsystemFlywheelTable.log("Motor 2 Current", 0);
+    m_telemetry.log("Target RPM Input", MotorConstants.kShooterTargetRPM);
+    m_telemetry.log("Target RPM", 0);
+    m_telemetry.log("Speed", 0);
+    m_telemetry.log("Velocity (RPM)", 0);
+    m_telemetry.log("Motor 1 Velocity", 0);
+    m_telemetry.log("Motor 2 Velocity", 0);
+    m_telemetry.log("Motor 1 Current", 0);
+    m_telemetry.log("Motor 2 Current", 0);
 
     // PID Tuning inputs
     Translations.tuneFlywheelTable.log("P", MotorConstants.kShooterP);
@@ -80,8 +87,8 @@ public class Flywheel extends SubsystemBase {
     Translations.tuneFlywheelTable.log("FF", MotorConstants.kShooterFF);
     Translations.tuneFlywheelTable.log("IZone", MotorConstants.kShooterIZone);
     Translations.tuneFlywheelTable.log("Apply", false);
-    Translations.subsystemFlywheelTable.log("Spin-Up Time (sec)", 0);
-    Translations.subsystemFlywheelTable.log("Avg RPM (at target)", 0);
+    m_telemetry.log("Spin-Up Time (sec)", 0);
+    m_telemetry.log("Avg RPM (at target)", 0);
   }
 
   /**
@@ -90,7 +97,7 @@ public class Flywheel extends SubsystemBase {
    * @return The target RPM set in SmartDashboard
    */
   public double getTargetRPMFromDashboard() {
-    return Translations.subsystemFlywheelTargetRPMOutput.get();
+    return m_targetRPM.get();
   }
 
   private void updateMotorSettings() {
@@ -128,19 +135,19 @@ public class Flywheel extends SubsystemBase {
 
     m_FlywheelMotor1.setThrottle(speed);
     m_FlywheelMotor2.setThrottle(speed);
-    Translations.subsystemFlywheelTable.log("Speed", speed);
+    m_telemetry.log("Speed", speed);
   }
 
   public void stopFlywheelMotor() {
     m_FlywheelMotor1.stopMotor();
     m_FlywheelMotor2.stopMotor();
-    Translations.subsystemFlywheelTable.log("Speed", 0);
+    m_telemetry.log("Speed", 0);
   }
 
   public void setTargetRPM(double targetRPM) {
     m_FlywheelPIDController1.setSetpoint(targetRPM, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
     m_FlywheelPIDController2.setSetpoint(targetRPM, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
-    Translations.subsystemFlywheelTable.log("Target RPM", targetRPM);
+    m_telemetry.log("Target RPM", targetRPM);
   }
 
   public double getRPM() {
@@ -198,16 +205,16 @@ public class Flywheel extends SubsystemBase {
       m_rpmSum = 0;
       m_rpmSampleCount = 0;
       // Reset displays for new cycle
-      Translations.subsystemFlywheelTable.log("Spin-Up Time (sec)", 0);
-      Translations.subsystemFlywheelTable.log("Avg RPM (at target)", 0);
+      m_telemetry.log("Spin-Up Time (sec)", 0);
+      m_telemetry.log("Avg RPM (at target)", 0);
     }
 
     // Detect spin-down: actual RPM drops below 100 (trigger released)
     if (currentRPM < 100 && m_wasAbove100RPM) {
       m_isSpinningUp = false;
       m_trackingAvgRPM = false;
-      Translations.subsystemFlywheelTable.log("Spin-Up Time (sec)", 0);
-      Translations.subsystemFlywheelTable.log("Avg RPM (at target)", 0);
+      m_telemetry.log("Spin-Up Time (sec)", 0);
+      m_telemetry.log("Avg RPM (at target)", 0);
     }
 
     m_wasAbove100RPM = currentRPM > 100;
@@ -219,7 +226,7 @@ public class Flywheel extends SubsystemBase {
       m_trackingAvgRPM = true;
       m_rpmSum = 0;
       m_rpmSampleCount = 0;
-      Translations.subsystemFlywheelTable.log("Spin-Up Time (sec)", spinUpTime);
+      m_telemetry.log("Spin-Up Time (sec)", spinUpTime);
       DriverStationErrors.reportWarning(
           String.format("Flywheel spin-up complete: %.3f sec to reach %.0f RPM", spinUpTime, targetRPM),
           false);
@@ -230,19 +237,19 @@ public class Flywheel extends SubsystemBase {
       m_rpmSum += currentRPM;
       m_rpmSampleCount++;
       double avgRPM = m_rpmSum / m_rpmSampleCount;
-      Translations.subsystemFlywheelTable.log("Avg RPM (at target)", avgRPM);
+      m_telemetry.log("Avg RPM (at target)", avgRPM);
     }
 
     // Telemetry for graphing
-    Translations.subsystemFlywheelTable.log("Velocity (RPM)", currentRPM);
-    Translations.subsystemFlywheelTable.log("Motor 1 Velocity", m_Encoder1.getVelocity());
-    Translations.subsystemFlywheelTable.log("Motor 2 Velocity", m_Encoder2.getVelocity());
-    Translations.subsystemFlywheelTable.log("Error (RPM)", error);
+    m_telemetry.log("Velocity (RPM)", currentRPM);
+    m_telemetry.log("Motor 1 Velocity", m_Encoder1.getVelocity());
+    m_telemetry.log("Motor 2 Velocity", m_Encoder2.getVelocity());
+    m_telemetry.log("Error (RPM)", error);
 
     double current1 = m_FlywheelMotor1.getOutputCurrent().get();
     double current2 = m_FlywheelMotor2.getOutputCurrent().get();
-    Translations.subsystemFlywheelTable.log("Motor 1 Current", current1);
-    Translations.subsystemFlywheelTable.log("Motor 2 Current", current2);
+    m_telemetry.log("Motor 1 Current", current1);
+    m_telemetry.log("Motor 2 Current", current2);
 
     // Check if user pressed the Apply button // TODO: Convert to tunable
     if (Translations.GetTunableBoolean("TuneFlywheel/Apply", false).get()) {

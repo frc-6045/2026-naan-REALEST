@@ -10,6 +10,8 @@ import com.revrobotics.PersistMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.hardware.bus.CANPort;
@@ -18,12 +20,12 @@ import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
-import frc.robot.Constants.Translations;
 import frc.robot.util.LoggingUtils;
 
 public class Spindexer extends SubsystemBase {
   private final SparkFlex m_SpindexerMotor;
   private final RelativeEncoder m_Encoder;
+  private final TelemetryTable m_telemetry = Telemetry.getTable("Spindexer");
   private final SparkFlexConfig m_config = new SparkFlexConfig();
 
   @SuppressWarnings("deprecation")
@@ -35,8 +37,8 @@ public class Spindexer extends SubsystemBase {
     m_Encoder = m_SpindexerMotor.getEncoder();
 
     // Initialize SmartDashboard values
-    Translations.subsystemSpindexerTable.log("Speed", 0);
-    Translations.subsystemSpindexerTable.log("Velocity (RPM)", 0);
+    m_telemetry.log("Speed", 0);
+    m_telemetry.log("Velocity (RPM)", 0);
   }
 
   private void updateMotorSettings() {
@@ -60,12 +62,12 @@ public class Spindexer extends SubsystemBase {
     }
 
     m_SpindexerMotor.setThrottle(speed);
-    Translations.subsystemSpindexerTable.log("Speed", speed);
+    m_telemetry.log("Speed", speed);
   }
 
   public void stopSpindexerMotor() {
     m_SpindexerMotor.stopMotor();
-    Translations.subsystemSpindexerTable.log("Speed", 0);
+    m_telemetry.log("Speed", 0);
   }
 
   public double getRPM() {
@@ -78,9 +80,9 @@ public class Spindexer extends SubsystemBase {
 
   @Override
   public void periodic() {
-    Translations.subsystemSpindexerTable.log("Velocity (RPM)", getRPM());
+    m_telemetry.log("Velocity (RPM)", getRPM());
     double current = getCurrent();
-    Translations.subsystemSpindexerTable.log("Current", current);
+    m_telemetry.log("Current", current);
 
     LoggingUtils.logSpark("Spindexer", m_SpindexerMotor, m_Encoder, current);
   }

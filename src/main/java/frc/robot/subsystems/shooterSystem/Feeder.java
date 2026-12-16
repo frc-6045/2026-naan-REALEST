@@ -10,6 +10,8 @@ import com.revrobotics.PersistMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.hardware.bus.CANPort;
@@ -18,7 +20,6 @@ import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
-import frc.robot.Constants.Translations;
 import frc.robot.util.LoggingUtils;
 
 public class Feeder extends SubsystemBase {
@@ -27,6 +28,7 @@ public class Feeder extends SubsystemBase {
   private final RelativeEncoder m_FeederEncoder;
   private final RelativeEncoder m_BlackRollerEncoder;
   private final SparkFlexConfig m_config = new SparkFlexConfig();
+  private final TelemetryTable m_telemetry = Telemetry.getTable("Feeder");
 
   @SuppressWarnings("deprecation")
   public Feeder() {
@@ -40,8 +42,8 @@ public class Feeder extends SubsystemBase {
     
 
     // Initialize SmartDashboard values
-    Translations.subsystemFeeder.log("Speed", 0);
-    Translations.subsystemFeeder.log("Current", 0);
+    m_telemetry.log("Speed", 0);
+    m_telemetry.log("Current", 0);
   }
 
   private void updateMotorSettings(SparkFlex motor, boolean inverted) {
@@ -69,7 +71,7 @@ public class Feeder extends SubsystemBase {
 
     m_FeederMotor.setThrottle(-speed);
     m_IntakeBlackRollerMotor.setThrottle(speed);
-    Translations.subsystemFeeder.log("Speed", -speed);
+    m_telemetry.log("Speed", -speed);
   }
 
   /**
@@ -90,13 +92,13 @@ public class Feeder extends SubsystemBase {
 
     if (runFeeder) m_FeederMotor.setThrottle(-speed);;
     if (runBlackRoller) m_IntakeBlackRollerMotor.setThrottle(speed);
-    Translations.subsystemFeeder.log("Speed", -speed);
+    m_telemetry.log("Speed", -speed);
   }
 
   public void stopFeederMotor() {
     m_FeederMotor.stopMotor();
     m_IntakeBlackRollerMotor.stopMotor();
-    Translations.subsystemFeeder.log("Speed", 0);
+    m_telemetry.log("Speed", 0);
   }
 
   public double getCurrent() {
@@ -107,7 +109,7 @@ public class Feeder extends SubsystemBase {
   public void periodic() {
     double feederCurrent = m_FeederMotor.getOutputCurrent().get();
     double blackRollerCurrent = m_IntakeBlackRollerMotor.getOutputCurrent().get();
-    Translations.subsystemFeeder.log("Current", feederCurrent);
+    m_telemetry.log("Current", feederCurrent);
 
     LoggingUtils.logSpark("Feeder/FeederMotor", m_FeederMotor, m_FeederEncoder, feederCurrent);
     LoggingUtils.logSpark("Feeder/BlackRoller", m_IntakeBlackRollerMotor, m_BlackRollerEncoder, blackRollerCurrent);

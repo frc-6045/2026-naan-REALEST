@@ -20,9 +20,10 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.system.RobotController;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
-import frc.robot.Constants.Translations;
 
 import org.littletonrobotics.junction.Logger;
 
@@ -33,6 +34,7 @@ public class IntakePivot extends SubsystemBase {
   private final ArmFeedforward m_Feedforward;
   private final SparkFlexConfig m_config = new SparkFlexConfig();
   private final SlewRateLimiter m_RampLimiter = new SlewRateLimiter(MotorConstants.kIntakeRampRate);
+  private final TelemetryTable m_telemetry = Telemetry.getTable("Intake Pivot");
   private double m_TargetSpeed = 0.0;
 
   @SuppressWarnings("deprecation")
@@ -51,7 +53,7 @@ public class IntakePivot extends SubsystemBase {
     m_IntakeDeployMotor.configure(m_config, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
 
     // Initialize SmartDashboard values
-    Translations.subsystemIntakePivotTable.log("Speed", 0);
+    m_telemetry.log("Speed", 0);
   }
 
   private void updateMotorSettings() {
@@ -122,8 +124,8 @@ public double applyLimits(double speed) {
     m_IntakeDeployMotor.setThrottle(limitedSpeed);
 
     double position = getAbsoluteEncoderReading();
-    Translations.subsystemIntakePivotTable.log("Speed", limitedSpeed);
-    Translations.subsystemIntakePivotTable.log("Position", position);
+    m_telemetry.log("Speed", limitedSpeed);
+    m_telemetry.log("Position", position);
 
     Logger.recordOutput("IntakePivot/TargetSpeed", m_TargetSpeed);
     Logger.recordOutput("IntakePivot/RampedSpeed", limitedSpeed);

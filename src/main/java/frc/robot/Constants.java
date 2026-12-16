@@ -471,38 +471,4 @@ private static final int[] kRedAprilTagIDs = {8, 9, 10, 11};
     public static final double kShootWarningTime = 3.0;
   }
 
-  public static class Translations {
-    public static final TelemetryTable telemetryTable = Telemetry.getTable("");
-    public static final TelemetryTable feedToPoseTable = Telemetry.getTable("FeedToPose");
-    public static final TelemetryTable autoFeedTable = Telemetry.getTable("AutoFeed");
-    public static final TelemetryTable autoScorePoseTable = Telemetry.getTable("AutoScorePose");
-    public static final TelemetryTable autoScoreNoVisionTable = Telemetry.getTable("AutoShootNoVision");
-    public static final TelemetryTable feedShotTable = Telemetry.getTable("FeedShot");
-    public static final TelemetryTable towerShotTable = Telemetry.getTable("TowerShot");
-    public static final TelemetryTable subsystemIntakeTable = Telemetry.getTable("Subsystem: Intake");
-    public static final TelemetryTable subsystemIntakePivotTable = Telemetry.getTable("Subsystem: Intake Pivot");
-    public static final TelemetryTable subsystemLEDs = Telemetry.getTable("Subsystem: LEDs");
-    public static final TelemetryTable subsystemFeeder = Telemetry.getTable("Subsystem: Feeder");
-    public static final TelemetryTable subsystemFlywheelTable = Telemetry.getTable("Subsystem: Flywheel");
-    public static final TelemetryTable tuneFlywheelTable = Telemetry.getTable("TuneFlywheel");
-    public static final TelemetryTable subsystemSpindexerTable = Telemetry.getTable("Subsystem: Spindexer");
-    public static final TelemetryTable subsystemRollerTable = Telemetry.getTable("Subsystem: Roller");
-    public static final TelemetryTable tuneTopRollerTable = Telemetry.getTable("TuneTopRoller");
-    public static final TunableDouble autoDelay1TunableDouble = Tunables.addDouble("autoDelay1", 0.0);
-    public static final TunableDouble autoDelay2TunableDouble = Tunables.addDouble("autoDelay2", 0.0);
-    public static final TunableDouble autoDelay3TunableDouble = Tunables.addDouble("autoDelay3", 0.0);
-    public static final TunableDouble subsystemFlywheelTargetRPMOutput = Tunables.addDouble("Subsystem: Flywheel/Target RPM Input", MotorConstants.kShooterTargetRPM);
-    public static final TunableBoolean tuneFlywheelApply = Tunables.addBoolean("TuneFlywheel/Apply", false);
-    public static final TelemetryTable visionTable = Telemetry.getTable("Vision");
-    public static TunableDouble GetTunableDouble(String _keyName, Double _defaultValue) {
-      return Tunables.addDouble(_keyName, _defaultValue);
-    }
-    public static TunableBoolean GetTunableBoolean(String _keyName, Boolean _defaultValue) {
-      return Tunables.addBoolean(_keyName, _defaultValue);
-    }
-    public static TunableInt GetTunableInt(String _keyName, Integer _defaultValue) {
-      return Tunables.addInt(_keyName, _defaultValue);
-    }
-  }
-
 }

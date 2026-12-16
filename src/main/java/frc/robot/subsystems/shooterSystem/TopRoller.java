@@ -20,9 +20,10 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.system.Timer;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
-import frc.robot.Constants.Translations;
 import frc.robot.util.LoggingUtils;
 
 @SuppressWarnings({"deprecation","removal"})
@@ -42,6 +43,8 @@ public class TopRoller extends SubsystemBase {
   private int m_rpmSampleCount = 0;
   private boolean m_wasAbove100RPM = false;
 
+  private final TelemetryTable m_telemetry = Telemetry.getTable("Top Roller");
+
   public TopRoller() {
     m_Motor = new SparkFlex(CANPort.CAN_S0, MotorConstants.kTopRollerMotorCanID, MotorType.kBrushless); // TODO: Not sure what to put for CANPort
 
@@ -53,11 +56,11 @@ public class TopRoller extends SubsystemBase {
     m_PIDController = m_Motor.getClosedLoopController();
 
     // Initialize SmartDashboard values
-    Translations.subsystemRollerTable.log("Target RPM Input", MotorConstants.kRollerTargetRPM);
-    Translations.subsystemRollerTable.log("Target RPM", 0);
-    Translations.subsystemRollerTable.log("Speed", 0);
-    Translations.subsystemRollerTable.log("Velocity (RPM)", 0);
-    Translations.subsystemRollerTable.log("Current", 0);
+    m_telemetry.log("Target RPM Input", MotorConstants.kRollerTargetRPM);
+    m_telemetry.log("Target RPM", 0);
+    m_telemetry.log("Speed", 0);
+    m_telemetry.log("Velocity (RPM)", 0);
+    m_telemetry.log("Current", 0);
 
     // PID Tuning inputs
     Translations.tuneTopRollerTable.log("P", MotorConstants.kRollerP);
@@ -66,8 +69,8 @@ public class TopRoller extends SubsystemBase {
     Translations.tuneTopRollerTable.log("FF", MotorConstants.kRollerFF);
     Translations.tuneTopRollerTable.log("IZone", MotorConstants.kRollerIZone);
     Translations.tuneTopRollerTable.log("Apply", false);
-    Translations.subsystemRollerTable.log("Spin-Up Time (sec)", 0);
-    Translations.subsystemRollerTable.log("Avg RPM (at target)", 0);
+    m_telemetry.log("Spin-Up Time (sec)", 0);
+    m_telemetry.log("Avg RPM (at target)", 0);
   }
 
   /**
@@ -121,12 +124,12 @@ public class TopRoller extends SubsystemBase {
   /** Stop the top roller motor and report zero speed to dashboard. */
   public void stopRollerMotor() {
     m_Motor.stopMotor();
-    Translations.subsystemRollerTable.log("Speed", 0);
+    m_telemetry.log("Speed", 0);
   }
 
   public void setRPM(double targetRPM) {
     m_PIDController.setSetpoint(targetRPM, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
-    Translations.subsystemRollerTable.log("Target RPM", targetRPM);
+    m_telemetry.log("Target RPM", targetRPM);
   }
 
   public double getRPM() {
@@ -183,16 +186,16 @@ public class TopRoller extends SubsystemBase {
       m_rpmSum = 0;
       m_rpmSampleCount = 0;
       // Reset displays for new cycle
-      Translations.subsystemRollerTable.log("Spin-Up Time (sec)", 0);
-      Translations.subsystemRollerTable.log("Avg RPM (at target)", 0);
+      m_telemetry.log("Spin-Up Time (sec)", 0);
+      m_telemetry.log("Avg RPM (at target)", 0);
     }
 
     // Detect spin-down: actual RPM drops below 100 (trigger released)
     if (currentRPM < 100 && m_wasAbove100RPM) {
       m_isSpinningUp = false;
       m_trackingAvgRPM = false;
-      Translations.subsystemRollerTable.log("Spin-Up Time (sec)", 0);
-      Translations.subsystemRollerTable.log("Avg RPM (at target)", 0);
+      m_telemetry.log("Spin-Up Time (sec)", 0);
+      m_telemetry.log("Avg RPM (at target)", 0);
     }
 
     m_wasAbove100RPM = currentRPM > 100;
@@ -204,7 +207,7 @@ public class TopRoller extends SubsystemBase {
       m_trackingAvgRPM = true;
       m_rpmSum = 0;
       m_rpmSampleCount = 0;
-      Translations.subsystemRollerTable.log("Spin-Up Time (sec)", spinUpTime);
+      m_telemetry.log("Spin-Up Time (sec)", spinUpTime);
       DriverStationErrors.reportWarning(
           String.format("TopRoller spin-up complete: %.3f sec to reach %.0f RPM", spinUpTime, targetRPM),
           false);
@@ -215,15 +218,15 @@ public class TopRoller extends SubsystemBase {
       m_rpmSum += currentRPM;
       m_rpmSampleCount++;
       double avgRPM = m_rpmSum / m_rpmSampleCount;
-      Translations.subsystemRollerTable.log("Avg RPM (at target)", avgRPM);
+      m_telemetry.log("Avg RPM (at target)", avgRPM);
     }
 
     // Telemetry for graphing
-    Translations.subsystemRollerTable.log("Velocity (RPM)", currentRPM);
-    Translations.subsystemRollerTable.log("Error (RPM)", error);
+    m_telemetry.log("Velocity (RPM)", currentRPM);
+    m_telemetry.log("Error (RPM)", error);
 
     double current = m_Motor.getOutputCurrent().get();
-    Translations.subsystemRollerTable.log("Current", current);
+    m_telemetry.log("Current", current);
 
     // Check if user pressed the Apply button
     if (Translations.GetTunableBoolean("TuneTopRoller/Apply", false).get()) {
