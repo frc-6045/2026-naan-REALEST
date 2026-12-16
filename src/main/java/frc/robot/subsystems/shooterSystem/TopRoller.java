@@ -22,6 +22,8 @@ import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants.MotorConstants;
 import frc.robot.util.LoggingUtils;
@@ -43,6 +45,7 @@ public class TopRoller extends SubsystemBase {
   private int m_rpmSampleCount = 0;
   private boolean m_wasAbove100RPM = false;
 
+  private final TunableDouble m_targetRPM = Tunables.addDouble("Top Roller RPM", 676.0);
   private final TelemetryTable m_telemetry = Telemetry.getTable("Top Roller");
 
   public TopRoller() {
@@ -79,7 +82,7 @@ public class TopRoller extends SubsystemBase {
    * @return The target RPM set in SmartDashboard
    */
   public double getTargetRPMFromDashboard() {
-    return Translations.GetTunableDouble("Target RPM Input", MotorConstants.kRollerTargetRPM).get();
+    return m_targetRPM.get();
   }
 
   private void updateTopRollerMotorSettings() {
