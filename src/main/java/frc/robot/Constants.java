@@ -441,7 +441,7 @@ private static final int[] kRedAprilTagIDs = {8, 9, 10, 11};
 
   public static class LEDConstants {
     // Hardware - adjust these for your setup
-    public static final int kLEDPort = 8;      // PWM port
+    public static final int kLEDPort = 2;      // PWM port (must now be SmartIO) (this seems like a place where one could write TODO)
     public static final int kLEDCount = 300;    // Number of LEDs in strip
 
     // Animation timing

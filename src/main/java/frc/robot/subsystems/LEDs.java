@@ -62,7 +62,7 @@ public class LEDs extends SubsystemBase {
         m_ledBuffer = new AddressableLEDBuffer(LEDConstants.kLEDCount);
         m_led.setLength(m_ledBuffer.getLength());
         m_led.setData(m_ledBuffer);
-        m_led.start(); // TODO: Seems to be an Alpha quirk, even the docs say this should work (as of 26/12/3)
+        //m_led.start(); more TODO: the documentation (https://docs.wpilib.org/en/latest/docs/software/hardware-apis/misc/addressable-leds.html) is not very clear; it says this line is necessary, but it is not in the full example that is provided.  // TODO: Seems to be an Alpha quirk, even the docs say this should work (as of 26/12/3)
     }
 
     /**
