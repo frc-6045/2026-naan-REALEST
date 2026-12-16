@@ -5,6 +5,10 @@
 package frc.robot;
 
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
+
 import frc.robot.Constants.Translations;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.ParallelCommandGroup;
@@ -88,10 +92,13 @@ public class Bindings {
 
         m_driverController.leftTrigger().whileTrue(new FeedShot(flywheel, topRoller, feeder, spindexer, intakePivot, intake, MotorConstants.kFeederShotFlywheelRPM, MotorConstants.kFeederShotTopRollerRPM));
 
-        // TODO: figure out what in the world this is mad about
+        final TunableDouble tunableFlywheel = Tunables.addDouble("TuneShot/Flywheel RPM", MotorConstants.kTowerShotFlywheelRPM);
+        final TunableDouble tunableTopRoller = Tunables.addDouble("TuneShot/TopRoller RPM", MotorConstants.kTowerShotTopRollerRPM);
+
+        // no longer TOBEDONE: figure out what in the world this is mad about
         m_driverController.x().whileTrue(new TowerShot(flywheel, topRoller, feeder, spindexer, intakePivot, intake,
-            () -> SmartDashboard.getNumber("TuneShot/Flywheel RPM", MotorConstants.kTowerShotFlywheelRPM),
-            () -> SmartDashboard.getNumber("TuneShot/TopRoller RPM", MotorConstants.kTowerShotTopRollerRPM)));
+            () -> tunableFlywheel.get(),
+            () -> tunableTopRoller.get()));
 
         // A button: Start LED chase animation
         m_driverController.a().onTrue(Commands.runOnce(() -> leds.startAnimation()));
